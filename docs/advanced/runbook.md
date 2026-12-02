@@ -1,6 +1,6 @@
 # Operational runbook
 
-Procedures for running the Vogoban platform in production: deploy, migrate, monitor, recover failed jobs, restart workers, recover the database, rotate credentials, investigate analysis failures, and disable AI or integrations safely. Configuration and concepts are in the [Enterprise platform guide](enterprise.md); release evidence is in the [release reports](../release/README.md).
+Procedures for running the Vogoban platform in production: deploy, migrate, monitor, recover failed jobs, restart workers, recover the database, rotate credentials, investigate analysis failures, and disable AI or integrations safely. Configuration and concepts are in the [Enterprise platform guide](enterprise.md).
 
 Commands assume the container image `vogoban:0.18.0` (whose entrypoint is the CLI, for example `docker run vogoban:0.18.0 platform migrate status`) or an installed `vogoban`, with platform configuration supplied through environment variables.
 
@@ -119,4 +119,3 @@ Per tenant: `PATCH …/settings {"features":{"integrations":false}}` (rejects ne
 - [Enterprise platform](enterprise.md)
 - [Backup and restore](backup-restore.md)
 - [Troubleshooting](troubleshooting.md)
-- [Release reports](../release/README.md)

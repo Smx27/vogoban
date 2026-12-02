@@ -300,4 +300,4 @@ Errors are structured: `{ "error": { "code", "message", "correlationId", "detail
 - [Backup and restore](backup-restore.md)
 - [Platform architecture](../architecture/platform.md)
 - [`platform` commands](../cli/platform.md)
-- [Release reports](../release/README.md)
+- [Operational runbook](runbook.md)

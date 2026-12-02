@@ -162,4 +162,4 @@ plugin versions, which makes the next `graph sync` a full rebuild (`plugin_versi
 
 - [Analysis pipeline](analysis-pipeline.md)
 - [RepositoryGraph](repository-graph.md)
-- [Coverage](../coverage.md)
+- [Repository structure](repository-structure.md)
