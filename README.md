@@ -81,6 +81,7 @@ vogoban graph .
 ```bash
 # Install the beta from npm (requires Bun)
 bun install -g vogoban@beta
+# or pin an exact version: bun install -g vogoban@0.1.0-beta.0
 export PATH="$HOME/.bun/bin:$PATH"
 vogoban --version
 ```

@@ -1,6 +1,6 @@
 # Installation
 
-Vogoban is a command-line tool called `vogoban`. It runs on [Bun](https://bun.sh) and is distributed as an npm package (published with a `beta` dist-tag during beta) and as a container image you build from the source tree.
+Vogoban is a command-line tool called `vogoban`. It runs on [Bun](https://bun.sh) and is distributed as an npm package (published to npm; use the `beta` dist-tag during beta) and as a container image you build from the source tree.
 
 ## Requirements
 
@@ -22,11 +22,15 @@ Analyzing TypeScript or JavaScript does **not** need Node.js, npm or the reposit
    bun --version
    ```
 
-2. Install Vogoban globally from npm. During beta, use the `beta` dist-tag:
+2. Install Vogoban globally from npm. During beta, use the `beta` dist-tag (or pin the current beta release):
 
    ```bash
    bun install -g vogoban@beta
+   # or pin an exact version:
+   # bun install -g vogoban@0.1.0-beta.0
    ```
+
+   You can also install with npm: `npm install -g vogoban@beta`.
 
    Expected output may include a message about blocked postinstall scripts for native Tree-sitter packages. Vogoban uses the WebAssembly parsers, so you can ignore that message.
 
@@ -44,11 +48,10 @@ Analyzing TypeScript or JavaScript does **not** need Node.js, npm or the reposit
 
 ### Install from source
 
-If you have a local checkout or source package, install it with Bun:
+If you have a local checkout, install it with Bun:
 
 ```bash
 bun install -g .
-# or: bun install -g ./vogoban-0.18.0-src.tar.gz
 ```
 
 When installing from an unpacked directory, the installed command links to that directory, so keep the directory where it is.

@@ -8,6 +8,7 @@ Every output below comes from a real run of Vogoban 0.18.0. Ids, commit hashes a
 
 ```bash
 bun install -g vogoban@beta
+# or pin an exact version: bun install -g vogoban@0.1.0-beta.0
 export PATH="$HOME/.bun/bin:$PATH"
 vogoban --version
 ```
@@ -20,11 +21,11 @@ For the C# parts of the sample you also need the .NET SDK 8+ (`dotnet --list-sdk
 
 ## 1. Get the sample
 
-The sample lives in the source package under `test/azure/fixtures/contoso-orders`. Copy it out and make it a Git repository, because Vogoban records commits and detects changes through Git:
+The sample lives in the source repository under `test/azure/fixtures/contoso-orders`. If you have a local checkout of this repository, copy it out and make it a Git repository, because Vogoban records commits and detects changes through Git:
 
 ```bash
-tar xzf vogoban-0.18.0-src.tar.gz            # unpacks into ./v
-cp -r v/test/azure/fixtures/contoso-orders ./contoso-orders
+git clone https://github.com/Smx27/vogoban.git
+cp -r vogoban/test/azure/fixtures/contoso-orders ./contoso-orders
 cd contoso-orders
 printf '.vogoban/\nbin/\nobj/\n' > .gitignore
 git init -q && git add -A && git commit -qm "sample"

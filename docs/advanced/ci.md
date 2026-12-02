@@ -204,7 +204,7 @@ The repository name is `repo` because the scratch checkout directory was called 
 
 ## GitHub Actions example
 
-This workflow wraps the script above. It was not executed on GitHub; the script it calls was. During beta, install Vogoban from npm with the `beta` dist-tag. If you need a pinned internal artifact, you can also install a vetted source package URL; see [Installation](../installation.md).
+This workflow wraps the script above. It was not executed on GitHub; the script it calls was. During beta, install Vogoban from npm with the `beta` dist-tag (or pin an exact published version like `vogoban@0.1.0-beta.0`):
 
 ```yaml
 name: architecture
@@ -226,11 +226,8 @@ jobs:
           dotnet-version: 10.0.x
       - name: Install Vogoban
         run: |
-          curl -fsSL "$VOGOBAN_PACKAGE_URL" -o "$RUNNER_TEMP/vogoban.tgz"
-          bun install -g "$RUNNER_TEMP/vogoban.tgz"
+          bun install -g vogoban@beta
           echo "$HOME/.bun/bin" >> "$GITHUB_PATH"
-        env:
-          VOGOBAN_PACKAGE_URL: ${{ vars.VOGOBAN_PACKAGE_URL }}
       - name: Architecture check
         run: .github/scripts/vogoban-ci.sh "$BASE_SHA" "$HEAD_SHA"
         env:
