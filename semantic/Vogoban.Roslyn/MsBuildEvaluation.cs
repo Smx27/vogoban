@@ -42,8 +42,13 @@ public static class MsBuildEvaluation
             var instances = MSBuildLocator.QueryVisualStudioInstances().OrderByDescending(i => i.Version).ToList();
             var globalJsonPath = Path.Combine(repositoryRoot, "global.json");
             var globalJson = File.Exists(globalJsonPath) ? File.ReadAllText(globalJsonPath) : null;
-            JsonElement? sdk = globalJson == null ? null : JsonDocument.Parse(globalJson).RootElement.GetProperty("sdk");
-            var requested = sdk?.GetProperty("version").GetString();
+            JsonElement? sdk = null;
+            if (globalJson != null)
+            {
+                var root = JsonDocument.Parse(globalJson).RootElement;
+                if (root.ValueKind == JsonValueKind.Object && root.TryGetProperty("sdk", out var sdkElement) && sdkElement.ValueKind == JsonValueKind.Object) sdk = sdkElement;
+            }
+            var requested = sdk?.TryGetProperty("version", out var versionElement) == true ? versionElement.GetString() : null;
             var rollForward = sdk?.TryGetProperty("rollForward", out var roll) == true ? roll.GetString() : "patch";
             var instance = instances.Where(i => SdkMatches(i.Version, requested, rollForward)).FirstOrDefault();
             if (instance == null)

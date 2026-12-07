@@ -27,8 +27,8 @@ function findDotnet(): string | null {
   return candidates.find((c): c is string => !!c && existsSync(c)) ?? null;
 }
 
-function dotnetEnv() {
-  const env = { ...process.env, DOTNET_CLI_TELEMETRY_OPTOUT: "1", DOTNET_NOLOGO: "1" };
+function dotnetEnv(): Record<string, string | undefined> {
+  const env: Record<string, string | undefined> = { ...process.env, DOTNET_CLI_TELEMETRY_OPTOUT: "1", DOTNET_NOLOGO: "1" };
   if (env.DOTNET_ROOT) env.VOGOBAN_DOTNET_ROOT = env.DOTNET_ROOT;
   delete env.DOTNET_ROOT;
   delete env.DOTNET_ROOT_X64;
