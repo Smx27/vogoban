@@ -18,7 +18,7 @@ import { AuditLog } from "./audit.ts";
 import { resolveSecret, type PlatformConfig } from "./config.ts";
 import { analysisFingerprint, pluginVersions, TenantGraphs } from "./graph.ts";
 import { enqueueJob } from "./jobs.ts";
-import { sandboxDotnetDir, sandboxPlan, tenantNugetDir } from "./sandbox.ts";
+import { runtimeReadOnlyRoots, sandboxDotnetDir, sandboxPlan, tenantNugetDir } from "./sandbox.ts";
 import { checkout, JobFailure, PROVIDERS, resolveCommit, validateRepositoryUrl } from "./providers.ts";
 import { runExport, type ExportParams } from "./reports.ts";
 import { inSpan, metrics, platformLogger } from "./telemetry.ts";
@@ -190,7 +190,7 @@ export class Worker {
     const nugetDir = tenantNugetDir(tenantDir);
     mkdirSync(join(nugetDir, "packages"), { recursive: true });
     const env = plan.env({ ...(process.env as Record<string, string>), VOGOBAN_CORRELATION_ID: ctx.job.correlationId ?? "", VOGOBAN_JOB_ID: ctx.job.id }, nugetDir);
-    const command = plan.wrap([process.execPath, CLI, "analyze", dir, "--db", dbPath, "--log-json", "--log-level", "info"], tenantDir, nugetDir);
+    const command = plan.wrap([process.execPath, CLI, "analyze", dir, "--db", dbPath, "--log-json", "--log-level", "info"], tenantDir, nugetDir, runtimeReadOnlyRoots());
     const proc = Bun.spawn(command, { stdout: "pipe", stderr: "pipe", env });
     const kill = () => proc.kill();
     ctx.signal.addEventListener("abort", kill);

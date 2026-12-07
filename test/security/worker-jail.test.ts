@@ -3,7 +3,7 @@ import { Database } from "bun:sqlite";
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { sandboxDotnetDir, sandboxPlan, tenantNugetDir } from "../../src/platform/sandbox.ts";
+import { runtimeReadOnlyRoots, sandboxDotnetDir, sandboxPlan, tenantNugetDir } from "../../src/platform/sandbox.ts";
 import { restoreEnv } from "../../src/platform/worker.ts";
 
 /**
@@ -30,7 +30,7 @@ const baseEnv = (): Record<string, string> => ({ PATH: `${dotnet ? join(dotnet, 
 function jailed(command: string[], tenantDir: string): { code: number; stdout: string; stderr: string } {
   const nugetDir = tenantNugetDir(tenantDir);
   mkdirSync(join(nugetDir, "packages"), { recursive: true });
-  const p = Bun.spawnSync(plan.wrap(command, tenantDir, nugetDir), { env: plan.env(baseEnv(), nugetDir), stdout: "pipe", stderr: "pipe" });
+  const p = Bun.spawnSync(plan.wrap(command, tenantDir, nugetDir, runtimeReadOnlyRoots()), { env: plan.env(baseEnv(), nugetDir), stdout: "pipe", stderr: "pipe" });
   return { code: p.exitCode, stdout: p.stdout.toString(), stderr: p.stderr.toString() };
 }
 
