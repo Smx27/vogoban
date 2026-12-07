@@ -24,11 +24,11 @@ Hosted platform: disabled — hosted platform is not used; no data leaves this m
 Outbound network for this configuration: none
 ```
 
-The MCP line (trimmed here) names a source-checkout invocation in 0.18.0; with an installed CLI the stdio server is started with `vogoban mcp`.
+The MCP line names the stdio server invocation (`vogoban mcp` for an installed CLI, or the source-checkout equivalent when running from source).
 
 `--json` gives the same report as an object with the keys `mode`, `offline`, `telemetry`, `phoneHome`, `storage`, `ai`, `mcp`, `git`, `hosted` and `outboundNetwork`.
 
-`vogoban diagnostics` is an alias of `vogoban privacy` in 0.18.0 and prints this same report. It does not list analysis diagnostics; see [Troubleshooting](troubleshooting.md#diagnostics-prints-the-privacy-report).
+`vogoban diagnostics` is an alias of `vogoban privacy` and prints this same report. It does not list analysis diagnostics; see [Troubleshooting](troubleshooting.md#diagnostics-prints-the-privacy-report).
 
 Like every graph command, `privacy` opens the store named by `--db`/`VOGOBAN_DB` (default `./.vogoban/graph.db`) and creates it if it does not exist.
 

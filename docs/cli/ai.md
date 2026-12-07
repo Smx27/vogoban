@@ -503,12 +503,12 @@ printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocol
 
 ### Output
 
-On stderr the server announces itself with one line: `vogoban MCP server 0.18.0 on stdio (read-only; scope repositories=all environment=all graph=all)`.
+On stderr the server announces itself with one line similar to: `vogoban MCP server <version> on stdio (read-only; scope repositories=all environment=all graph=all)` (the version matches your installed build).
 
 On stdout (trimmed):
 
 ```json
-{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2024-11-05","capabilities":{"tools":{"listChanged":false},"resources":{"listChanged":false,"subscribe":false},"prompts":{"listChanged":false}},"serverInfo":{"name":"vogoban","title":"Vogoban architecture graph","version":"0.18.0"},"instructions":"…"}}
+{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2024-11-05","capabilities":{"tools":{"listChanged":false},"resources":{"listChanged":false,"subscribe":false},"prompts":{"listChanged":false}},"serverInfo":{"name":"vogoban","title":"Vogoban architecture graph","version":"0.1.0-beta.0"},"instructions":"…"}}
 {"jsonrpc":"2.0","id":2,"result":{"tools":[{"name":"resolve_entity","title":"Resolve entity","description":"Deterministically resolve a name or reference to exactly one graph entity …"}, …]}}
 ```
 

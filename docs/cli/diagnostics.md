@@ -72,6 +72,8 @@ Lists conflicts: facts that contradict each other, with severity, status, kind, 
 vogoban conflicts [--repo <repo>] [--json]
 ```
 
+Use `--json` when you need machine-readable conflict records (including fact ids) for scripting or issue tracking.
+
 ### Example
 
 In a repository where two Kubernetes Ingress manifests both claim `shop.contoso.com/api`:
@@ -151,7 +153,7 @@ Analysis diagnostics are recorded per repository with a category (`discovery`, `
 
 ### How to see them
 
-`vogoban diagnostics` does **not** list them in 0.18.0 (it is an alias of `privacy`, see below). Use one of these:
+`vogoban diagnostics` is an alias of `vogoban privacy` (see below) and prints the privacy report, not per-diagnostic analysis records. Use one of these:
 
 **Counts by category** with `vogoban stats` (the `Diagnostics` table and the `diagnostics=` total). In a repository with a broken C# file and two files over a lowered size limit:
 
@@ -235,7 +237,7 @@ With `--offline` (or `VOGOBAN_OFFLINE=1`) the first line reads `Operating mode: 
 
 ### Common mistakes
 
-- Expecting `vogoban diagnostics` to list analysis problems. It prints the privacy report; the help text line `unresolved | diagnostics | conflicts` and the `analyze` hint "see 'diagnostics'" refer to an analysis-diagnostics view that is not reachable in 0.18.0. Use the methods in [Analysis diagnostics](#analysis-diagnostics).
+- Expecting `vogoban diagnostics` to list analysis problems. It prints the privacy report. For per-diagnostic analysis records, use `vogoban stats`, `vogoban analyze --json`, `vogoban stats --json`, or `vogoban export` as described in [Analysis diagnostics](#analysis-diagnostics).
 - `--mode` only changes what the report says. It does not switch the CLI into a different mode of operation.
 
 ## Related

@@ -54,7 +54,7 @@ pipeline runs plugins grouped by category in that order, keeping registry order 
 
 ## Every registered plugin
 
-The table follows `defaultPlugins()` in `src/plugins/registry.ts`. Versions are those recorded in a 0.18.0 run; `+hash`
+The table follows `defaultPlugins()` in `src/plugins/registry.ts`. Versions shown are examples from a recorded run; `+hash`
 suffixes are analyzer source hashes and vary between builds.
 
 | Plugin id | Category | Source | Inputs | Main outputs |

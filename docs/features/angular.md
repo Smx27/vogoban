@@ -226,7 +226,7 @@ LOADS_COMPONENT      () => import(loaderName).then((m) => m.OrdersComponent)    
 - Routing helpers outside `@angular/router` (including signal-based helpers) and NgRx store semantics are not analyzed.
 - A guard in the graph shows that a route declares it. It is not proof that the route is protected at runtime.
 - `frontend-chain` follows all methods of an injected service (see the example).
-- The `middleware` command lists Angular interceptors under the frontend application, but in 0.18.0 their order and scope columns print as `NaN` / `undefined`; the `Middleware` entities and `USES_MIDDLEWARE` relationships are correct.
+- The `middleware` command lists Angular interceptors under the frontend application, but their order and scope columns may print as `NaN` / `undefined`; the `Middleware` entities and `USES_MIDDLEWARE` relationships are correct.
 
 ## Related
 

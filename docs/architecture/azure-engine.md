@@ -342,7 +342,7 @@ the existing project key (now including generated Aspire metadata). Every Azure 
 Azure analyzer sources, so a changed analyzer forces a full rebuild. Evaluation and resolution re-run over cached facts,
 so the result is a function of the current files only.
 
-Actual cache scopes in 0.18.0 (`fact_cache`, one row per scope): parsed IaC uses scope `azure-iac|<file extension>`
+Actual cache scopes (`fact_cache`, one row per scope): parsed IaC uses scope `azure-iac|<file extension>`
 with key `hash(IAC_PARSER_VERSION, azure.infrastructure version, file hash)`; TypeScript Azure facts use
 `azure-typescript|<repoId>|<package path>` with key `hash(azure.typescript version, frontend project key)`. Because the IaC
 scope is per extension rather than per file, only the most recently parsed file of each IaC extension stays cached

@@ -1,6 +1,6 @@
 # Repository structure
 
-This page maps the Vogoban 0.18.0 source tree to the architecture described in this section. Every directory listed
+This page maps the Vogoban source tree to the architecture described in this section. Every directory listed
 exists in the repository; responsibilities are taken from the code in it.
 
 ## Top level
@@ -77,7 +77,6 @@ inside the repository; `Redaction.cs` and `SecretArguments.cs` keep secrets out 
 | `docs/features/` | Feature guides per capability. |
 | `docs/cli/` | Command reference. |
 | `docs/advanced/` | Operations, CI, enterprise, trust modes, troubleshooting, backup and restore. |
-| `docs/release/` | Release gate reports and release readiness. |
 | `docs/*.md` | Getting started, installation, quickstart, concepts, and the subsystem documents (`azure.md`, `frontend.md`, `incremental-sync.md`, `platform.md`, `privacy.md`, `runbook.md`). |
 
 ## Related

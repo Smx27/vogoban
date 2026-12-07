@@ -1,6 +1,6 @@
-# Documentation coverage audit (0.18.0)
+# Documentation coverage audit (internal)
 
-This audit maps every user-facing capability of Vogoban 0.18.0 to the pages that document it. It was produced by inspecting the implementation (`src/cli/main.ts`, `src/platform/cli.ts`, the analyzers under `src/`, `test/`) and running each documented command against real repositories. Only capabilities that exist in 0.18.0 are listed.
+This internal audit maps user-facing capabilities to the pages that document them. It was produced by inspecting the implementation (`src/cli/main.ts`, `src/platform/cli.ts`, the analyzers under `src/`, `test/`) and running documented commands against real repositories. Only capabilities present in the audited build are listed.
 
 ## How the documentation was verified
 
@@ -51,15 +51,15 @@ This audit maps every user-facing capability of Vogoban 0.18.0 to the pages that
 
 Every command in `vogoban --help` and `vogoban platform help` appears in the command index of the [CLI overview](cli/overview.md) with a link to the page that documents it.
 
-## Not supported in 0.18.0 (stated, not advertised)
+## Not supported in the audited build (stated, not advertised)
 
 The documentation states these as limitations and does not describe them as features: Vue, Svelte, Redux/NgRx store semantics and GraphQL clients; types from external npm packages (`node_modules` is never read); runtime-built URLs passed through wrapper functions; endpoints registered through reflection; Azure management-plane operations through `ArmClient`; runtime state of any kind (deployments, live Azure resources, traffic). Windows is not a supported platform.
 
 ## Product defects found while documenting
 
-These were found by running 0.18.0 while writing the documentation. They are documented as the product behaves today; none was changed in this phase.
+These were found while writing the documentation. They are documented as the product behaved at audit time; none was changed in this phase.
 
-| Area | Behaviour in 0.18.0 | Where documented |
+| Area | Behaviour at audit time | Where documented |
 |---|---|---|
 | `vogoban diagnostics` | An alias of `privacy`. The analysis-diagnostics listing that `--help` and the `analyze` degraded-graph warning point to is unreachable. Use `stats` (counts) or `export` (every diagnostic). | [diagnostics](cli/diagnostics.md) |
 | Platform worker from a global Bun install | Analysis jobs fail inside the namespace jail with `Cannot find package 'yaml'` because the jail binds only the package directory while Bun installs dependencies beside it. Run the platform from the container image. | [enterprise](advanced/enterprise.md), [troubleshooting](advanced/troubleshooting.md) |

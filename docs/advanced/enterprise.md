@@ -15,12 +15,12 @@ The local CLI does not need any of this. Use the platform when several teams nee
 
 API replicas and workers must share the data volume. Graph writes are serialized per tenant by a lease, so tenants analyze in parallel and several workers are safe.
 
-The container image `vogoban:0.18.0` (built with `docker build -t vogoban:0.18.0 .` from the source tree) is the supported way to run `platform serve` and `platform worker`. A global `bun install -g` installation cannot run jailed analysis in 0.18.0: the jail exposes only the package directory, while Bun installs the dependencies one level up, so every job fails with `Cannot find package 'yaml'` ([details](troubleshooting.md#jailed-analysis-fails-with-cannot-find-package)). The image keeps its dependencies inside `/app` and prebuilds the Roslyn analyzer. Its entrypoint already is the CLI, so the same image runs every role:
+Build the container image from the matching source tree (`docker build -t vogoban:local .`) as the supported way to run `platform serve` and `platform worker`. A global `bun install -g` installation can fail jailed analysis when its dependencies are installed outside the application directory exposed to the jail ([details](troubleshooting.md#jailed-analysis-fails-with-cannot-find-package)). The image keeps its dependencies inside `/app` and prebuilds the Roslyn analyzer. Its entrypoint already is the CLI, so the same image runs every role:
 
 ```bash
-docker run vogoban:0.18.0 platform serve        # the default CMD
-docker run vogoban:0.18.0 platform worker
-docker run vogoban:0.18.0 platform migrate status
+docker run vogoban:local platform serve        # the default CMD
+docker run vogoban:local platform worker
+docker run vogoban:local platform migrate status
 ```
 
 ## Modes
@@ -146,7 +146,7 @@ curl -s "$VOGOBAN_URL/health/ready"
 ```
 
 ```text
-{"status":"ready","version":"0.18.0","checks":{"database":{"ok":true,"detail":"sqlite"},"queue":{"ok":true,"detail":{"queued":0,"liveWorkers":0}},"workers":{"ok":true,"detail":"no live worker: jobs stay queued until a worker starts (API remains available)"},"identityProvider":{"ok":true,"detail":"not configured"},"dataDir":{"ok":true}}}
+{"status":"ready","version":"0.1.0-beta.0","checks":{"database":{"ok":true,"detail":"sqlite"},"queue":{"ok":true,"detail":{"queued":0,"liveWorkers":0}},"workers":{"ok":true,"detail":"no live worker: jobs stay queued until a worker starts (API remains available)"},"identityProvider":{"ok":true,"detail":"not configured"},"dataDir":{"ok":true}}}
 ```
 
 ## Identity, tenants and roles
@@ -199,11 +199,11 @@ Repository analysis can evaluate repository-controlled MSBuild files, so workers
 | `static-only` | No jail possible: MSBuild evaluation is disabled, so no repository build logic runs. Reduced fidelity. |
 | `trusted-unconfined` | No jail possible and `VOGOBAN_ANALYSIS_TRUST_REPOSITORIES=1`. Only acceptable if every repository is trusted. |
 
-Verified with the 0.18.0 image: under Docker's default profile the worker logs `static-only`; with `--security-opt seccomp=unconfined --security-opt apparmor=unconfined --security-opt systempaths=unconfined` it logs `namespace-jail` and analysis completes. Kubernetes was not validated; it would need `procMount: Unmasked` and unconfined seccomp/AppArmor profiles, or accept `static-only`.
+Under Docker's default profile the worker typically logs `static-only`; with container settings that allow mounting a fresh procfs (for example `--security-opt seccomp=unconfined --security-opt apparmor=unconfined --security-opt systempaths=unconfined`) it can log `namespace-jail` and run confined analysis. Kubernetes needs equivalent pod security settings (`procMount: Unmasked` and unconfined seccomp/AppArmor profiles), or accept `static-only`.
 
 In every mode the analyzer runs with an allowlisted environment (no platform or provider secrets), a per-tenant NuGet root (`<tenant dir>/.nuget`), and `HOME`/`DOTNET_CLI_HOME` in the tenant directory, so tenants never share a package cache or profile. Inside the jail there is no network: packages must be restored before analysis (`VOGOBAN_WORKER_DOTNET_RESTORE=1` restores outside the jail with the same per-tenant NuGet root), and the Roslyn analyzer must already be built (the image prebuilds it).
 
-Run workers from the container image. A 0.18.0 worker installed with `bun install -g` fails every jailed analysis with `Cannot find package 'yaml'`, because that installation keeps its dependencies outside the application directory the jail exposes; see [Troubleshooting](troubleshooting.md#jailed-analysis-fails-with-cannot-find-package).
+Run workers from the container image built from the matching source. A global `bun install -g` worker can fail jailed analysis when dependencies are installed outside the application directory exposed to the jail; see [Troubleshooting](troubleshooting.md#jailed-analysis-fails-with-cannot-find-package).
 
 More on the trade-offs: [Trust modes](trust-modes.md).
 
@@ -236,13 +236,13 @@ Retention runs hourly in the worker, per tenant. It does not prune expired sessi
 - **AI provider** per tenant (`PUT …/settings/ai`): `openai-compatible`, `azure-openai` or `anthropic`, with model, allowed models, token caps and a key reference. Calls run only on the server. The endpoint is validated when configured and before every call (https, no private addresses outside evaluation mode), and redirects are not followed.
 - **Budgets:** daily request and token limits per user, team and tenant (`GET …/ai/usage`), reserved atomically before the provider is called. Exceeding a budget returns 429 `RATE_LIMITED` with `retryAfterSeconds`.
 - **Without a provider**, or when it fails, answers fall back to the deterministic graph result.
-- **MCP:** clients call `POST /api/v1/t/{tenant}/mcp` (Streamable HTTP, JSON responses) with a bearer token. It exposes the same read-only tools, resources and prompts as the stdio server (30 tools in 0.18.0), with the caller's permissions: the caller needs `mcp.use` and `graph.read`, and per-tool permissions such as `security.read` or `impact.run` apply. `tools/call` and `resources/read` are audited. `GET /api/v1/t/{tenant}/mcp` returns connection details. Error semantics: [Troubleshooting](troubleshooting.md#mcp-or-api-authentication-fails).
+- **MCP:** clients call `POST /api/v1/t/{tenant}/mcp` (Streamable HTTP, JSON responses) with a bearer token. It exposes the same read-only tools, resources and prompts as the stdio server, with the caller's permissions: the caller needs `mcp.use` and `graph.read`, and per-tool permissions such as `security.read` or `impact.run` apply. `tools/call` and `resources/read` are audited. `GET /api/v1/t/{tenant}/mcp` returns connection details. Error semantics: [Troubleshooting](troubleshooting.md#mcp-or-api-authentication-fails).
 
 Details of the AI trust boundary: [AI and MCP architecture](../architecture/ai-mcp.md).
 
 ## REST API and OpenAPI
 
-The API is versioned by path (`/api/v1`). The OpenAPI 3.1 document is served without authentication at `GET /api/v1/openapi.json` (53 paths in 0.18.0). It is generated from the same route table and schemas the server validates with, and documents authentication, the required permission and feature per route, pagination (`limit` and an opaque `cursor`, returning `{ items, nextCursor }`) and error codes.
+The API is versioned by path (`/api/v1`). The OpenAPI 3.1 document is served without authentication at `GET /api/v1/openapi.json`. It is generated from the same route table and schemas the server validates with, and documents authentication, the required permission and feature per route, pagination (`limit` and an opaque `cursor`, returning `{ items, nextCursor }`) and error codes.
 
 Errors are structured: `{ "error": { "code", "message", "correlationId", "details" } }`, never stack traces.
 

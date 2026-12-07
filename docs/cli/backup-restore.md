@@ -189,7 +189,7 @@ Snapshots, catalog and history come back with the graph.
 
 ### Common mistakes
 
-- Restoring from an **empty** file. Opening it as a graph store creates an empty schema inside that file, so the check passes, the target is replaced with an empty store, and the empty source file is modified. Check the backup's size (or run `vogoban repositories --db <backup>`) before restoring. This is a known defect in 0.18.0.
+- Restoring from an **empty** file. Opening it as a graph store creates an empty schema inside that file, so the check passes, the target is replaced with an empty store, and the empty source file is modified. Check the backup's size (or run `vogoban repositories --db <backup>`) before restoring. This is a known defect.
 - Restoring a live store file instead of a `backup` output. `restore` copies only the main file; data still in the source's `-wal` file is lost. Always restore from a file written by `vogoban backup`.
 - Expecting `restore` to bring back AI audit records or sessions. They live in files next to the store, not in it.
 - Restoring into the default store from the wrong directory. Without `--db` the target is `./.vogoban/graph.db` relative to the current directory.

@@ -2,7 +2,7 @@
 
 A copy-paste tour of Vogoban on the sample application that ships in the source package. You will analyze a small but realistic system (a React frontend, an ASP.NET Core API, Service Bus, Azure Functions, Cosmos DB and Bicep), then search it, trace a request through it, run an impact analysis and export the graph.
 
-Every output below comes from a real run of Vogoban 0.18.0. Ids, commit hashes and timings on your machine will differ.
+Every output below comes from a real run of Vogoban 0.1.0-beta.0. Ids, commit hashes and timings on your machine will differ.
 
 ## 0. Install and verify
 
@@ -14,27 +14,16 @@ vogoban --version
 ```
 
 ```text
-0.18.0
+0.1.0-beta.0
 ```
 
-For the C# parts of the sample you also need the .NET SDK 8+ (`dotnet --list-sdks`). Without it the tour still works, with fewer compiler-resolved relationships. See [Installation](installation.md).
+## 1. Get the sample repository
 
-## 1. Get the sample
-
-The sample lives in the source repository under `test/azure/fixtures/contoso-orders`. If you have a local checkout of this repository, copy it out and make it a Git repository, because Vogoban records commits and detects changes through Git:
+The sample lives at `test/azure/fixtures/contoso-orders` in the source package. Use that path, or copy it somewhere writable:
 
 ```bash
-git clone https://github.com/Smx27/vogoban.git
-cp -r vogoban/test/azure/fixtures/contoso-orders ./contoso-orders
-cd contoso-orders
-printf '.vogoban/\nbin/\nobj/\n' > .gitignore
-git init -q && git add -A && git commit -qm "sample"
-```
-
-Restore the .NET projects so Roslyn can resolve NuGet types (skip this if you have no .NET SDK):
-
-```bash
-for p in $(find . -name '*.csproj'); do dotnet restore "$p"; done
+cp -R test/azure/fixtures/contoso-orders /tmp/contoso-orders
+cd /tmp/contoso-orders
 ```
 
 ## 2. Analyze
@@ -43,18 +32,32 @@ for p in $(find . -name '*.csproj'); do dotnet restore "$p"; done
 vogoban analyze .
 ```
 
-Progress lines go to stderr; the summary goes to stdout:
-
 ```text
-Analyzed contoso-orders @ ccaffed660b7 in 3114 ms
-                               count
------------------------------  -----
-Projects                       6
-…
-Unresolved References          1
-evidence: COMPILER_RESOLVED=675 DECLARED=140 EXACT=272 INFERRED=5 STRUCTURALLY_RESOLVED=59
-unresolved: dynamic-transport-name=1
-…
+✓ Analysis complete
+
+Repository
+  contoso-orders
+  /path/to/contoso-orders
+
+Graph
+  556 entities
+  1148 relationships
+  0 diagnostics
+  3 unresolved references
+  3114 ms
+
+Evidence
+  COMPILER_RESOLVED 674  ·  DECLARED 135  ·  EXACT 284  ·  INFERRED 5  ·  STRUCTURALLY_RESOLVED 50
+
+Architecture
+  Applications 4  ·  Controllers 1  ·  Endpoints 3  ·  Routes 3  ·  Services 6  ·  Hosted Services 1  ·  Middleware 5  ·  Configuration Keys 2  ·  Environment Variables 1
+  APIs 3  ·  API Operations 3  ·  API Schemas 6  ·  HTTP Client Calls 2  ·  HTTP Call Links 2  ·  Message Contracts 1  ·  Topics / Exchanges 2  ·  Queues 4  ·  Topic Subscriptions 0  ·  Publishers 2  ·  Consumers 1  ·  Publisher Links 2  ·  Consumer Links 1  ·  Handler Links 1
+  Pipelines 1  ·  Pipeline Stages 3  ·  Pipeline Jobs 3  ·  Pipeline Tasks 8  ·  Dockerfiles 2  ·  Container Images 3  ·  Helm Charts 1  ·  Kubernetes Resources 14  ·  Kubernetes Services 2  ·  Ingresses 1  ·  Secret References 3  ·  Configuration Entries 21
+
+Next
+  vogoban graph
+  vogoban stats
+  vogoban impact <entity>
 ```
 
 The graph is now in `./.vogoban/graph.db`. [Getting started](getting-started.md#3-run-the-first-analysis) explains each part of this summary.

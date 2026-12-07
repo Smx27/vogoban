@@ -24,7 +24,7 @@ flowchart LR
 - Relationships emitted by the Azure plugins: `PUBLISHES_TO`, `PUBLISHES_EVENT` (Event Grid), `CONSUMES_FROM`, `RECEIVES_MESSAGE`, `SUBSCRIBES_TO` (topic → subscription, event subscriptions), `TRIGGERS` (subscription or queue → Azure Function), `CHANGE_FEED` (Cosmos DB → Function), `CONSUMED_BY` (Event Hubs consumers), plus `DECLARED_BY` to the Bicep/ARM/Terraform/Aspire resource.
 - Across repositories, the MetaGraph adds `PUBLISHES_MESSAGE` / `CONSUMES_MESSAGE` (see [MetaGraph](metagraph.md)).
 
-`CONSUMES`, `PRODUCES_MESSAGE`, `HANDLES_MESSAGE`, `RECEIVES_FROM` and `SENDS_MESSAGE` exist in the relationship vocabulary but are not produced by the 0.18.0 analyzers.
+`CONSUMES`, `PRODUCES_MESSAGE`, `HANDLES_MESSAGE`, `RECEIVES_FROM` and `SENDS_MESSAGE` exist in the relationship vocabulary but are not currently produced by analyzers.
 
 ## What Vogoban detects
 

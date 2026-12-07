@@ -57,33 +57,38 @@ What happens during analysis:
 Progress is logged to stderr. When it finishes, Vogoban prints a summary. This is the summary for the bundled `contoso-orders` sample (trimmed):
 
 ```text
-Analyzed contoso-orders @ ccaffed660b7 in 3114 ms
-                               count
------------------------------  -----
-Projects                       6
-Files                          33
-Types                          19
-Methods                        33
-Calls                          65
-…
-Unresolved References          1
-Compilation Diagnostics        0
-evidence: COMPILER_RESOLVED=675 DECLARED=140 EXACT=272 INFERRED=5 STRUCTURALLY_RESOLVED=59
-unresolved: dynamic-transport-name=1
+✓ Analysis complete
 
-application graph                   count
-----------------------------------  -----
-Applications                        4
-Endpoints                           3
-…
+Repository
+  contoso-orders
+  /path/to/contoso-orders
+
+Graph
+  556 entities
+  1148 relationships
+  0 diagnostics
+  3 unresolved references
+  3114 ms
+
+Evidence
+  COMPILER_RESOLVED 674  ·  DECLARED 135  ·  EXACT 284  ·  INFERRED 5  ·  STRUCTURALLY_RESOLVED 50
+
+Architecture
+  Applications 4  ·  Controllers 1  ·  Endpoints 3  ·  Routes 3  ·  Services 6  ·  Hosted Services 1  ·  Middleware 5  ·  Configuration Keys 2  ·  Environment Variables 1
+  APIs 3  ·  API Operations 3  ·  API Schemas 6  ·  HTTP Client Calls 2  ·  HTTP Call Links 2  ·  Message Contracts 1  ·  Topics / Exchanges 2  ·  Queues 4  ·  Topic Subscriptions 0  ·  Publishers 2  ·  Consumers 1  ·  Publisher Links 2  ·  Consumer Links 1  ·  Handler Links 1
+  Pipelines 1  ·  Pipeline Stages 3  ·  Pipeline Jobs 3  ·  Pipeline Tasks 8  ·  Dockerfiles 2  ·  Container Images 3  ·  Helm Charts 1  ·  Kubernetes Resources 14  ·  Kubernetes Services 2  ·  Ingresses 1  ·  Secret References 3  ·  Configuration Entries 21
+
+Next
+  vogoban graph
+  vogoban stats
+  vogoban impact <entity>
 ```
 
 How to read it:
 
-- The first table counts code entities (projects, types, methods) and code relationships (calls, type references, inheritance).
-- `evidence:` shows how the relationships were established. `COMPILER_RESOLVED` came from the compiler; `INFERRED` means a weaker, documented rule was used. See [Concepts](concepts.md#evidence).
-- `unresolved:` lists connections Vogoban saw but could not prove, grouped by reason. Here one Service Bus send goes through a sender whose queue name could not be determined statically.
-- The *application*, *contract* and *infrastructure* tables count higher-level architecture: applications, endpoints, API operations, messages, pipelines, containers.
+- `Graph` counts entities and relationships, plus diagnostics and unresolved references. A non-zero unresolved count means Vogoban saw references it could not prove; list them with `vogoban unresolved`.
+- `Evidence` shows how relationships were established. `COMPILER_RESOLVED` came from the compiler; `INFERRED` means a weaker, documented rule was used. See [Concepts](concepts.md#evidence).
+- `Architecture` summarizes higher-level application, contract and infrastructure views: endpoints, APIs/messages, pipelines, containers and cloud resources.
 
 The first run of a C# repository takes longer because Vogoban builds its Roslyn analyzer once. Later runs reuse per-file and per-project caches, so re-analyzing an unchanged repository is fast.
 

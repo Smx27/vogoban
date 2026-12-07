@@ -84,7 +84,7 @@ vogoban governance-diff --repo "$REPO" --from "$FROM" --to "$TO" --fail-on ERROR
 
 ## Generic shell example (executed)
 
-This script was run end to end with Vogoban 0.18.0 on a scratch copy of the demo repository `contoso-orders`. The base commit adds a policy `vogoban-policies/boundaries.yaml`; the head commit makes the Functions project reference the API project, which the policy forbids:
+This script was run end to end on a scratch copy of the demo repository `contoso-orders`. The base commit adds a policy `vogoban-policies/boundaries.yaml`; the head commit makes the Functions project reference the API project, which the policy forbids:
 
 ```yaml
 policy: contoso-boundaries

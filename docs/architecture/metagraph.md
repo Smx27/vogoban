@@ -255,7 +255,7 @@ snap_126908bc7645dadecd391eda  2026-10-11T16:57:36.028Z
   edges to the new id appear (if the rule still matches).
 - **Repository moves** keep identity when the repository has a remote or a `vogoban.json` pin; `register` updates the
   local path of the existing entry. A repository with a `local:` identity gets a new identity (and a new catalog entry)
-  when it moves. 0.18.0 has no command to remove a catalog entry, and the old entry (now `UNAVAILABLE`) still has a
+  when it moves. There is currently no command to remove a catalog entry, and the old entry (now `UNAVAILABLE`) still has a
   graph version, so its last graph keeps participating in the MetaGraph. Prefer a remote or a pin for repositories that
   move, or use a fresh store.
 - **Resolver changes** change the resolver version, which changes every category fingerprint of that resolver and
