@@ -2469,7 +2469,7 @@ async function main() {
       }
       case "conflicts": {
         const list = store.findConflicts({ repositoryId: repoId(store) });
-        output(() => (list.length ? list.map((c) => `[${c.severity}/${c.status}] ${c.kind}: ${c.description}\n  facts: ${c.factIds.join(", ")}`).join("\n") : "No conflicts."), list);
+        output(() => (list.length ? list.map((c) => `[${c.severity}/${c.status}] ${c.kind} (${c.id.slice(0, 10)}): ${c.subject} — ${c.description}\n  facts: ${c.factIds.join(", ")}`).join("\n") : "No conflicts."), list);
         break;
       }
       case "provenance": {
