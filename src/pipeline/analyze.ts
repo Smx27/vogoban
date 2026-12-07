@@ -23,6 +23,14 @@ import { selectAnalyzerPlugins } from "../plugins/registry.ts";
 export const ANALYZER_VERSION = "0.1.0";
 const CORE = "vogoban.core";
 
+/**
+ * Exit code for an analyze run. A degraded graph (one or more plugins failed) is a failure (4) so CI cannot
+ * silently consume a partial graph; the caller can opt into partial output with `--allow-degraded`, which keeps 0.
+ */
+export function analysisExitCode(failedPlugins: readonly string[], allowDegraded: boolean): number {
+  return failedPlugins.length > 0 && !allowDegraded ? 4 : 0;
+}
+
 export function repositoryAnalysisSettings(root: string, overrides: AnalysisOptions & { incremental?: boolean }) {
   const workspace = loadWorkspaceConfig(root)?.analysis;
   const explicit = Object.fromEntries(["semantic", "analyzers", "exclusions", "snapshots", "incremental"].filter((key) => overrides[key as keyof typeof overrides] !== undefined).map((key) => [key, overrides[key as keyof typeof overrides]]));

@@ -2,7 +2,7 @@
 import { parseArgs } from "node:util";
 import { isEntityKind, isRelationshipType, type CatalogEntry, type Entity, type EntityKind, type RelationshipType } from "../graph/model.ts";
 import { createLogger } from "../log.ts";
-import { AnalysisError, analyzeRepository } from "../pipeline/analyze.ts";
+import { AnalysisError, analysisExitCode, analyzeRepository } from "../pipeline/analyze.ts";
 import { defaultPlugins } from "../plugins/registry.ts";
 import { ApplicationQuery } from "../query/application-query.ts";
 import { ContractQuery } from "../query/contract-query.ts";
@@ -60,7 +60,7 @@ Usage: vogoban <command> [args] [options]
 
 Analysis
   init [path]                    Initialize private, repository-local .vogoban state (safe to re-run)
-  analyze <path>                 Analyze a repository into the graph store (--no-semantic for syntax only)
+  analyze <path>                 Analyze a repository into the graph store (--no-semantic for syntax only; --allow-degraded keeps exit 0 on plugin failure)
   configure [path]               Reconfigure local analyzer groups and analysis preferences safely
   graph [path]                   Open the local interactive architecture graph (graph sync/status/... remain available)
 
@@ -349,6 +349,7 @@ const { values: opts, positionals } = parseCli(() => parseArgs({
     prune: { type: "boolean", default: false },
     out: { type: "string" },
     "no-semantic": { type: "boolean", default: false },
+    "allow-degraded": { type: "boolean", default: false },
     "log-level": { type: "string" },
     "log-json": { type: "boolean", default: false },
     session: { type: "string" },
@@ -1020,7 +1021,7 @@ async function main() {
         const contractGraph = Object.fromEntries(contractQuery.statistics(repositoryId).map(([k, v]) => [k.trim(), v]));
         const infrastructureGraph = Object.fromEntries(infraQuery.statistics(repositoryId).map(([k, v]) => [k.trim(), v]));
         const failedPlugins = [...new Set(store.findDiagnostics({ repositoryId, limit: 100000 }).filter((d) => d.code === "plugin-failed").map((d) => d.plugin))];
-        if (failedPlugins.length) console.error(`WARNING: graph is degraded; plugin(s) failed: ${failedPlugins.join(", ")} (see 'diagnostics')`);
+        if (failedPlugins.length) console.error(`WARNING: graph is degraded; plugin(s) failed: ${failedPlugins.join(", ")} (see 'diagnostics')${opts["allow-degraded"] ? "" : " — rerun with --allow-degraded to keep exit 0"}`);
         output(
           () => [
             terminalStyle.bold.green("✓ Analysis complete"),
@@ -1037,8 +1038,10 @@ async function main() {
             "",
             "Next\n  vogoban graph\n  vogoban stats\n  vogoban impact <entity>",
           ].join("\n"),
-          { repository: repository ? { id: repository.id, name: repository.name, root: repository.rootPath } : { id: repositoryId, name: repositoryId, root: path }, run, graph: { database: dbPath, summary: Object.fromEntries(summary(stats).map(([k, v]) => [k.trim(), v])), stats }, applicationGraph, contractGraph, infrastructureGraph },
+          { repository: repository ? { id: repository.id, name: repository.name, root: repository.rootPath } : { id: repositoryId, name: repositoryId, root: path }, run, graph: { database: dbPath, summary: Object.fromEntries(summary(stats).map(([k, v]) => [k.trim(), v])), stats }, applicationGraph, contractGraph, infrastructureGraph, degraded: failedPlugins.length > 0, failedPlugins },
         );
+        const degradedExit = analysisExitCode(failedPlugins, opts["allow-degraded"] === true);
+        if (degradedExit) process.exitCode = degradedExit;
         if (!failedPlugins.length && !opts["no-open"] && interactiveTerminal(opts)) {
           const open = opts.open || loadWorkspaceConfig(localTarget!)?.ui.openAfterAnalysis || await offerGraph(false);
           if (open) {
