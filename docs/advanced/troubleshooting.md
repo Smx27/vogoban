@@ -1,6 +1,6 @@
 # Troubleshooting
 
-Real error messages from Vogoban 0.18.0, with their cause, the fix, and how to confirm the fix. Messages were reproduced on scratch repositories unless marked "from source". Paths and ids in the messages are from those runs; yours will differ.
+Real error messages from Vogoban, with their cause, the fix, and how to confirm the fix. Messages were reproduced on scratch repositories unless marked "from source". Paths and ids in the messages are from those runs; yours will differ.
 
 Exit codes used below: 0 success, 1 unexpected internal or environment error, 2 usage, validation, not found or ambiguous, 3 failed sync (previous graph preserved) or `graph status` FAILED. With `--json`, errors are printed as `{"error": "…", "category": "cli" | "repository" | "storage" | "internal", "details": …}`.
 
@@ -80,7 +80,7 @@ With `--json` the category is in the output, for example `"category": "repositor
 /home/user/.capy/work/scratch/adv/big is registered as configured:contoso/orders but Git no longer reports a repository there (identity would become local:/home/user/.capy/work/scratch/adv/big); the Git checkout is missing or unusable. Restore it and retry; the previous graph is preserved.
 ```
 
-**Cause.** `vogoban.json` is not valid JSON (here a trailing comma). The whole file is ignored, including `repository.id`, so the identity falls back to the remote URL or `local:<path>`. The message blames Git because that is the usual reason for an identity change (a 0.18.0 wording defect). On a store that does not know the repository yet, the same broken file produces an `error` diagnostic `config-invalid`: "invalid vogoban.json: JSON Parse error: Property name must be a string literal".
+**Cause.** `vogoban.json` is not valid JSON (here a trailing comma). The whole file is ignored, including `repository.id`, so the identity falls back to the remote URL or `local:<path>`. The message blames Git because that is the usual reason for an identity change. On a store that does not know the repository yet, the same broken file produces an `error` diagnostic `config-invalid`: "invalid vogoban.json: JSON Parse error: Property name must be a string literal".
 
 **Solution.** Fix the JSON (`python3 -m json.tool vogoban.json` or `jq . vogoban.json` point at the error).
 
@@ -119,7 +119,7 @@ repository cannot be accessed: /repo (Git refuses to read /repo because it is ow
 **Solution.** Run the container as the owner of the checkout. With `--user`, the default store `/data/graph.db` is not writable for that user ("unable to open database file"), so put the store in the mounted repository or another writable mount:
 
 ```bash
-docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/repo" -e VOGOBAN_DB=/repo/.vogoban/graph.db vogoban:0.18.0 analyze /repo
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/repo" -e VOGOBAN_DB=/repo/.vogoban/graph.db vogoban:local analyze /repo
 ```
 
 Do not pass `-w`: the image's entrypoint is relative to its working directory `/app`, and `docker run -w /repo …` fails with `error: Module not found "src/cli/main.ts"`. Without a remote or `vogoban.json`, the repository is named after the mount directory (`repo`).
@@ -237,7 +237,7 @@ vogoban project Contoso.Orders.AppHost --kind Project
 
 **Symptom.** `vogoban diagnostics` prints the operating mode, telemetry and outbound-network report instead of analysis diagnostics, and `analyze` prints `WARNING: graph is degraded; plugin(s) failed: … (see 'diagnostics')`.
 
-**Cause.** In 0.18.0, `diagnostics` is an alias of `privacy`. The help text also lists it under "unresolved | diagnostics | conflicts", but that branch is unreachable (a known defect).
+**Cause.** `diagnostics` is an alias of `privacy` and prints the privacy/data-boundary report.
 
 **Solution.** Read analysis diagnostics from `vogoban stats` (counts by category), `vogoban stats --json` / `vogoban analyze --json` (`stats.diagnosticsByCategory`), or one by one from an export (`"diagnostic"` records in jsonl, the `diagnostics` array in json). See [Privacy](privacy.md).
 
@@ -322,7 +322,7 @@ CALLS_ENDPOINT  no-matching-operation    POST /api/orders/{id}/cancel      web/s
 **Solution.** Either accept `static-only`, or run the worker with:
 
 ```bash
-docker run --security-opt seccomp=unconfined --security-opt apparmor=unconfined --security-opt systempaths=unconfined … vogoban:0.18.0 platform worker
+docker run --security-opt seccomp=unconfined --security-opt apparmor=unconfined --security-opt systempaths=unconfined … vogoban:local platform worker
 ```
 
 as `deploy/docker-compose.yml` does. Restart the worker afterwards; the plan is decided once per process. Only set `VOGOBAN_ANALYSIS_TRUST_REPOSITORIES=1` (`trusted-unconfined`) when every repository is trusted.
@@ -337,7 +337,7 @@ as `deploy/docker-compose.yml` does. Restart the worker afterwards; the plan is 
 "error_code":"ANALYSIS_FAILED","error_class":"transient","message":"analyzer exited with 1: error: Cannot find package 'yaml' from '/home/user/.bun/install/global/node_modules/vogoban/src/governance/policy.ts' Bun v1.3.14 (Linux x64)"
 ```
 
-**Cause.** A defect in 0.18.0: the jail exposes only the application directory, but a `bun install -g` installation keeps its dependencies in `~/.bun/install/global/node_modules`, outside it. The jailed analyzer cannot load them.
+**Cause.** The jail exposes only the application/runtime directory, but a global `bun install -g` installation can keep dependencies outside it. The jailed analyzer cannot load them.
 
 **Solution.** Run platform workers from the container image (dependencies live inside `/app`), which is the reference deployment.
 

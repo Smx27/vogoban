@@ -159,7 +159,7 @@ For each repository and commit, `--prune` keeps the snapshot with the latest `cr
 
 ### Common mistakes
 
-- Assuming `created` is the time of the latest analysis. A snapshot id is derived from its content, so re-publishing an identical graph (for example a later `graph sync --full` that returns to the same graph version) reuses the old snapshot row and keeps its original `created` time. `--prune` can then delete the snapshot that matches the current graph and keep an older, different one. In the example above, the current graph version was `13f471b5…` but `--prune` removed `gs_217c…`. Check `vogoban repositories` (graph version column) before pruning; a later `graph sync --full` recreates the snapshot. This is a known defect in 0.18.0.
+- Assuming `created` is the time of the latest analysis. A snapshot id is derived from its content, so re-publishing an identical graph (for example a later `graph sync --full` that returns to the same graph version) reuses the old snapshot row and keeps its original `created` time. `--prune` can then delete the snapshot that matches the current graph and keep an older, different one. In the example above, the current graph version was `13f471b5…` but `--prune` removed `gs_217c…`. Check `vogoban repositories` (graph version column) before pruning; a later `graph sync --full` recreates the snapshot. This is a known defect.
 - Expecting `--prune` to remove old commits. It only removes duplicates of the same commit; history across commits is kept.
 
 ## risk --diff

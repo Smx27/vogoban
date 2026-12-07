@@ -87,8 +87,8 @@ Build the image from the source tree. The image contains Bun, Git, the .NET SDKs
 ```bash
 git clone https://github.com/Smx27/vogoban.git
 cd vogoban
-docker build -t vogoban:0.18.0 .
-docker run --rm vogoban:0.18.0 --version
+docker build -t vogoban:local .
+docker run --rm vogoban:local --version
 ```
 
 The image's entrypoint is the `vogoban` CLI and its default command is `platform serve` (the enterprise server), so always pass a command. To analyze a repository from your machine:
@@ -98,10 +98,10 @@ cd my-project
 docker run --rm --user "$(id -u):$(id -g)" \
   -v "$PWD:/src/my-project" \
   -e VOGOBAN_DB=/src/my-project/.vogoban/graph.db \
-  vogoban:0.18.0 analyze /src/my-project
+  vogoban:local analyze /src/my-project
 ```
 
-Three details matter here, all verified with the 0.18.0 image:
+Three details matter here:
 
 - **Run as the repository owner** (`--user "$(id -u):$(id -g)"`). Otherwise Git refuses to read the mounted repository and Vogoban stops with `Git refuses to read /src/my-project because it is owned by a different user (dubious ownership)`. Vogoban does not override this Git safety check.
 - **Put the store somewhere that user can write.** The image default is `VOGOBAN_DB=/data/graph.db`, owned by the image's own user (uid 10001), so with `--user` you set `VOGOBAN_DB` to a path in your mount.

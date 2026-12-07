@@ -14,6 +14,7 @@ import { routes } from "./api.ts";
 import { ScopeError } from "../ai/access.ts";
 import { metrics, platformLogger, tracer, traceIdOf } from "./telemetry.ts";
 import { newId, type PlatformStore } from "./store.ts";
+import { isExcludedDocPath } from "../docs/policy.ts";
 
 const WEB_DIR = join(import.meta.dir, "web");
 const PUBLIC_DIR = join(import.meta.dir, "public");
@@ -256,7 +257,13 @@ export async function startServer(cfg: PlatformConfig, store: PlatformStore, ver
           } else if (url.pathname.startsWith("/api/")) ({ res, route } = await handleApi(req, url, c, span, (x) => (route = x)));
           else if (url.pathname.startsWith("/assets/")) res = web(url.pathname, webBundle);
           else if (url.pathname === "/app" || url.pathname.startsWith("/app/")) res = web(url.pathname, webBundle);
-          else res = publicWeb(url.pathname, publicBundle);
+          else {
+            const docPath = url.pathname.startsWith("/docs/") ? url.pathname.slice("/docs/".length) : url.pathname === "/docs" ? "" : null;
+            if (docPath !== null && docPath && isExcludedDocPath(docPath)) {
+              throw new ApiError(404, "NOT_FOUND", "not found");
+            }
+            res = publicWeb(url.pathname, publicBundle);
+          }
         } catch (error) {
           const e = toApiError(error);
           if (e.code === "FORBIDDEN" && c.tenant && c.auth) await audit.append({ tenantId: c.tenant.id, actorType: c.auth.principal.type, actorId: c.auth.principal.id, action: "access.denied", resourceType: "endpoint", resourceId: route, outcome: "denied", correlationId, ip, metadata: { reason: e.message } }).catch(() => undefined);

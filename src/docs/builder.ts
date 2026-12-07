@@ -101,14 +101,7 @@ function copyDirectory(src: string, dest: string) {
   }
 }
 
-const EXCLUDED_DIRS = new Set(["release"]);
-const EXCLUDED_DOCS = new Set(["coverage.md"]);
-
-function isExcludedDoc(relPath: string): boolean {
-  const parts = relPath.split("/");
-  if (parts.some((p) => EXCLUDED_DIRS.has(p))) return true;
-  return EXCLUDED_DOCS.has(parts[parts.length - 1] ?? "");
-}
+import { EXCLUDED_DOC_DIRS, isExcludedDocPath } from "./policy.ts";
 
 
 const ROOT_DOC_ORDER: Record<string, number> = {
@@ -129,7 +122,7 @@ function buildFolderTree(dir: string, baseHref: string, rootDir: string): TreeNo
     const stat = statSync(fullPath);
 
     if (stat.isDirectory()) {
-      if (entry === "images" || EXCLUDED_DIRS.has(entry)) continue;
+      if (entry === "images" || EXCLUDED_DOC_DIRS.has(entry)) continue;
       const sub = buildFolderTree(fullPath, baseHref, rootDir);
       if (sub.children.length === 0) continue;
       const meta = SECTION_METADATA[entry];
@@ -138,7 +131,7 @@ function buildFolderTree(dir: string, baseHref: string, rootDir: string): TreeNo
       children.push(sub);
     } else if (entry.endsWith(".md")) {
       const relPath = relative(rootDir, fullPath);
-      if (isExcludedDoc(relPath)) continue;
+      if (isExcludedDocPath(relPath)) continue;
       const relHtmlPath = relPath.replace(/\.md$/, ".html");
       const targetUrl = `${baseHref}${relHtmlPath === "README.html" ? "index.html" : relHtmlPath}`;
       const rawContent = readFileSync(fullPath, "utf-8");
@@ -269,13 +262,13 @@ export function buildDocumentation(options: { baseHref?: string; outDir?: string
   }
 
   // Remove excluded docs from previous builds so they aren't published.
-  for (const dir of EXCLUDED_DIRS) {
+  for (const dir of EXCLUDED_DOC_DIRS) {
     const target = join(outDir, dir);
     if (existsSync(target)) {
       rmSync(target, { recursive: true, force: true });
     }
   }
-  for (const doc of EXCLUDED_DOCS) {
+  for (const doc of ["coverage.md"]) {
     const target = join(outDir, doc.replace(/\.md$/, ".html"));
     if (existsSync(target)) rmSync(target, { force: true });
   }
@@ -314,7 +307,7 @@ export function buildDocumentation(options: { baseHref?: string; outDir?: string
 
   for (const filePath of mdFiles) {
     const rel = relative(docsDir, filePath);
-    if (isExcludedDoc(rel)) continue;
+    if (isExcludedDocPath(rel)) continue;
     const parts = rel.split("/");
     const isRoot = parts.length === 1;
     const sectionKey = (isRoot ? "root" : parts[0]) ?? "root";

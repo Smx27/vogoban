@@ -18,7 +18,7 @@ Analysis is static. Vogoban never runs repository code, never contacts Azure or 
 ## Usage
 
 ```bash
-vogoban analyze [path] [--no-semantic] [--untrusted] [--db <path>] [--json] [--log-level <lvl>] [--log-json]
+vogoban analyze [path] [--no-semantic] [--untrusted] [--allow-degraded] [--db <path>] [--json] [--log-level <lvl>] [--log-json]
 ```
 
 - `path` defaults to `.`. Any directory inside a Git checkout analyzes the whole checkout.
@@ -51,70 +51,44 @@ INFO  applications.detected repo=contoso-orders plugin=dotnet.applications appli
 The summary goes to stdout (trimmed):
 
 ```text
-Analyzed contoso-orders @ ccaffed660b7 in 3114 ms
-                               count
------------------------------  -----
-Projects                       6
-Assemblies                     4
-Files                          33
-Namespaces                     9
-Types                          19
-  Classes                      11
-  Records                      4
-…
-Methods                        33
-Properties                     16
-Parameters                     44
-Calls                          65
-Constructions                  14
-Type References                152
-Member References              25
-Inheritance / Implementations  12
-Project References             3
-Assembly References            36
-Package Dependencies           201
-Unresolved References          1
-Compilation Diagnostics        0
-evidence: COMPILER_RESOLVED=675 DECLARED=140 EXACT=272 INFERRED=5 STRUCTURALLY_RESOLVED=59
-unresolved: dynamic-transport-name=1
+✓ Analysis complete
 
-application graph                   count
-----------------------------------  -----
-Applications                        4
-Controllers                         1
-Endpoints                           3
-…
-contract graph                    count
---------------------------------  -----
-APIs                              3
-API Operations                    3
-…
-HTTP Client Calls                 2
-  Resolved To Operations          2
-Message Contracts                 1
-Topics / Exchanges                2
-Queues                            4
-…
-infrastructure graph (declared)          count
----------------------------------------  -----
-…
-Helm Resources                           14
-Secret References                        3
-Configuration Entries                    21
-…
+Repository
+  contoso-orders
+  /home/user/src/contoso-orders
+
+Graph
+  556 entities
+  1148 relationships
+  0 diagnostics
+  3 unresolved references
+  3114 ms
+
+Evidence
+  COMPILER_RESOLVED 674  ·  DECLARED 135  ·  EXACT 284  ·  INFERRED 5  ·  STRUCTURALLY_RESOLVED 50
+
+Architecture
+  Applications 4  ·  Controllers 1  ·  Endpoints 3  ·  Routes 3  ·  Services 6  ·  Hosted Services 1  ·  Middleware 5  ·  Configuration Keys 2  ·  Environment Variables 1
+  APIs 3  ·  API Operations 3  ·  API Schemas 6  ·  HTTP Client Calls 2  ·  HTTP Call Links 2  ·  Message Contracts 1  ·  Topics / Exchanges 2  ·  Queues 4  ·  Topic Subscriptions 0  ·  Publishers 2  ·  Consumers 1  ·  Publisher Links 2  ·  Consumer Links 1  ·  Handler Links 1
+  Pipelines 1  ·  Pipeline Stages 3  ·  Pipeline Jobs 3  ·  Pipeline Tasks 8  ·  Dockerfiles 2  ·  Container Images 3  ·  Helm Charts 1  ·  Kubernetes Resources 14  ·  Kubernetes Services 2  ·  Ingresses 1  ·  Secret References 3  ·  Configuration Entries 21
+
+Next
+  vogoban graph
+  vogoban stats
+  vogoban impact <entity>
 ```
+
+(The counts above come from the bundled `contoso-orders` sample; your repository will differ.)
 
 ## Output
 
 | Part                                           | Meaning                                                                                                                                                                                                                 |
 | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Analyzed <name> @ <commit> in <ms>`           | Repository name (from the Git remote, `vogoban.json`, or the folder name), the analyzed commit (`(no commit)` outside Git) and total time                                                                               |
-| Summary table                                  | Code structure: projects (including npm packages), assemblies, files, namespaces, types by kind, members, and relationship counts (calls, type and member references, inheritance, project/assembly/package references) |
-| `Unresolved References`                        | References Vogoban saw but could not bind to a target. Each has a category and reason; list them with `vogoban unresolved`                                                                                              |
-| `Compilation Diagnostics`                      | Compiler errors and warnings reported by Roslyn while building the semantic model. Errors usually mean missing restore or unsupported build logic, and reduce semantic facts for that project                           |
-| `evidence:`                                    | Relationship counts per evidence level. A high `COMPILER_RESOLVED` share means semantic analysis worked                                                                                                                 |
-| `unresolved:`                                  | Unresolved references per category (`dynamic-transport-name`, `dependent-on-unresolved-type`, `analyzer-limitation`, ...)                                                                                               |
-| application / contract / infrastructure tables | The same statistics as [`vogoban stats`](graph.md#stats) for those graphs. `infrastructure graph (declared)` counts are declarations from files, not runtime state                                                      |
+| `✓ Analysis complete` / repository block        | Confirms the run completed and shows the repository name and root path.                                                                                                                                                  |
+| `Graph`                                        | Entity, relationship, diagnostic and unresolved counts, plus total analysis time.                                                                                                                                         |
+| `Evidence`                                     | Relationship counts per evidence level. A high `COMPILER_RESOLVED` share means semantic analysis worked.                                                                                                                |
+| `Architecture`                                 | The same grouped statistics as [`vogoban stats`](graph.md#stats) for application, contract and infrastructure graphs. `infrastructure` counts are declarations from files, not runtime state.                            |
+| `Next`                                         | Suggested follow-up commands.                                                                                                                                                                                            |
 
 `--json` prints `{ run, summary, applicationGraph, infrastructureGraph, stats }`. `run` has the run id, commit, timestamps, schema and analyzer versions, every plugin version, and `stats` with counts and per-plugin timings (`ms:<plugin>`). `stats.diagnosticsByCategory` holds the analysis diagnostic counts.
 
@@ -196,7 +170,7 @@ If an entire plugin throws, its facts are missing and `analyze` prints on stderr
 WARNING: graph is degraded; plugin(s) failed: <plugin ids> (see 'diagnostics')
 ```
 
-The exit code is still 0. In 0.18.0, `vogoban diagnostics` prints the privacy report instead of the analysis diagnostics; see [diagnostics.md](diagnostics.md#analysis-diagnostics) for the ways to list them (`stats`, `--json`, `export`).
+When a plugin fails, the graph is degraded. `vogoban analyze` exits with code `4` unless you pass `--allow-degraded`, which keeps exit `0` and still prints the degraded warning. This makes incomplete analysis visible in CI by default. For analysis diagnostics, use `vogoban stats`, `--json`, or `export` (see [diagnostics.md](diagnostics.md#analysis-diagnostics)); `vogoban diagnostics` prints the privacy report.
 
 ## Re-analysis and caching
 
@@ -220,15 +194,15 @@ Switching between trusted and `--untrusted` invalidates the semantic cache for t
 
 ## Failure handling
 
-| Failure                                                         | What you see                                                                       | Exit   | Graph                                        |
-| --------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------ | -------------------------------------------- |
-| Path missing or unreadable, Git state unusable                  | `repository cannot be accessed: <path> (…)` (`category: "repository"` in `--json`) | 2      | Previous graph kept                          |
-| Checkout registered as `local:` whose Git directory disappeared | `… is registered as … but Git no longer reports a repository there …`              | 2      | Previous graph kept                          |
-| Git refuses the directory (dubious ownership)                   | `Git refuses to read … (dubious ownership)`; run as the repository owner           | 2      | Previous graph kept                          |
-| Store write fails                                               | `graph persistence failed: …` (`category: "storage"`)                              | 2      | Transaction rolled back, previous graph kept |
-| Store directory cannot be created                               | `path not found: …` or `EACCES: …`                                                 | 1 or 2 | Unchanged                                    |
-| One plugin crashes                                              | `WARNING: graph is degraded …` on stderr                                           | 0      | New graph without that plugin's facts        |
-| Parse or compile errors                                         | Diagnostics only                                                                   | 0      | New graph, reduced for affected files        |
+| Failure                                                         | What you see                                                                                                                  | Exit   | Graph                                        |
+| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------ | -------------------------------------------- |
+| Path missing or unreadable, Git state unusable                  | `repository cannot be accessed: <path> (…)` (`category: "repository"` in `--json`)                                            | 2      | Previous graph kept                          |
+| Checkout registered as `local:` whose Git directory disappeared | `… is registered as … but Git no longer reports a repository there …`                                                         | 2      | Previous graph kept                          |
+| Git refuses the directory (dubious ownership)                   | `Git refuses to read … (dubious ownership)`; run as the repository owner                                                      | 2      | Previous graph kept                          |
+| Store write fails                                               | `graph persistence failed: …` (`category: "storage"`)                                                                         | 2      | Transaction rolled back, previous graph kept |
+| Store directory cannot be created                               | `path not found: …` or `EACCES: …`                                                                                            | 1 or 2 | Unchanged                                    |
+| One plugin crashes                                              | `WARNING: graph is degraded …` on stderr; exits 4 unless `--allow-degraded` is passed                                        | 4 (or 0 with `--allow-degraded`) | New graph without that plugin's facts        |
+| Parse or compile errors                                         | Diagnostics only                                                                                                              | 0      | New graph, reduced for affected files        |
 
 When analysis fails after it started, the repository's catalog status becomes `FAILED` with the error (see `vogoban repositories`).
 
@@ -259,14 +233,15 @@ If the store lives inside the repository (the default), add `.vogoban/` to `.git
 
 ## Useful options
 
-| Option             | Effect                                                                   |
-| ------------------ | ------------------------------------------------------------------------ |
-| `--no-semantic`    | Syntax-only C# analysis (see above)                                      |
-| `--untrusted`      | No MSBuild evaluation of repository build files                          |
-| `--db <path>`      | Store location; use one store per set of repositories you query together |
-| `--json`           | Run record and statistics as JSON on stdout                              |
-| `--log-level warn` | Hide progress logs                                                       |
-| `--log-json`       | JSON log records on stderr, for CI log processing                        |
+| Option             | Effect                                                                                                  |
+| ------------------ | ------------------------------------------------------------------------------------------------------- |
+| `--no-semantic`    | Syntax-only C# analysis (see above)                                                                     |
+| `--untrusted`      | No MSBuild evaluation of repository build files                                                         |
+| `--allow-degraded` | Keep exit 0 when a plugin failed and the graph is degraded (default: exit 4 so CI detects the failure) |
+| `--db <path>`      | Store location; use one store per set of repositories you query together                                |
+| `--json`           | Run record and statistics as JSON on stdout                                                             |
+| `--log-level warn` | Hide progress logs                                                                                      |
+| `--log-json`       | JSON log records on stderr, for CI log processing                                                       |
 
 ## Common mistakes
 

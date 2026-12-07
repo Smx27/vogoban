@@ -128,8 +128,8 @@ in `impact`, `paths` and `blast-radius`.
 | `DECLARED` | Explicitly declared in a manifest, project file, attribute, IaC or configuration |
 | `STRUCTURALLY_RESOLVED` | Derived by matching structure (same symbolic IaC expression, method and route, account-qualified name) |
 | `INFERRED` | Derived from a single unambiguous candidate (for example one route match for a frontend call) |
-| `HEURISTIC` | Pattern-based; defined in the model, not emitted by 0.18.0 analyzers |
-| `UNKNOWN` | Evidence cannot be classified; defined in the model, not emitted by 0.18.0 analyzers |
+| `HEURISTIC` | Pattern-based; defined in the model, not currently emitted by analyzers |
+| `UNKNOWN` | Evidence cannot be classified; defined in the model, not currently emitted by analyzers |
 
 The read-side engines treat `EXACT`, `COMPILER_RESOLVED`, `DECLARED` and `STRUCTURALLY_RESOLVED` with confidence ≥ 0.7
 as confirmed (`isConfirmed` in `src/analysis/graph.ts`); everything else is reported as potential or inferred.
@@ -224,7 +224,7 @@ not produced), `iac-syntax-error`.
 
 Diagnostics are visible as counts in `vogoban stats` (Diagnostics table) and in `--json` of `stats` and `analyze`, and
 individually in `vogoban export` output (the `diagnostics` array in `json`, `{"record":"diagnostic",...}` lines in
-`jsonl`). `vogoban diagnostics` is an alias of `privacy` in 0.18.0 and does not list analysis diagnostics.
+`jsonl`). `vogoban diagnostics` is an alias of `privacy` and prints the privacy/data-boundary report (not per-diagnostic analysis records).
 
 ## Conflicts
 
@@ -294,7 +294,7 @@ that no relationship references, and replace the repository's unresolved referen
   several provenance records and an `occurrences` count, not two edges. At most 50 provenance records are kept.
 - A rename or move produces a new identity; history does not follow it (see [identity.md](identity.md#renames-and-moves)).
 - `HEURISTIC` and `UNKNOWN` exist in the model and are understood by the readers (traversal marks `INFERRED` and
-  `HEURISTIC` hops with `?`), but no 0.18.0 analyzer emits them for stored relationships; where a resolver cannot prove a
+  `HEURISTIC` hops with `?`), but current analyzers do not emit them for stored relationships; where a resolver cannot prove a
   link it records an unresolved reference instead.
 
 ## Related

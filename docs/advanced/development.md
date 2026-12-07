@@ -47,7 +47,7 @@ vogoban --version
 bun run typecheck
 ```
 
-This runs `tsc --noEmit` with the strict settings in `tsconfig.json` (`strict`, `noUncheckedIndexedAccess`, `noImplicitOverride`, `verbatimModuleSyntax`, `.ts` import extensions). It covers `src/` only; tests are type-checked by Bun when they run. On a scratch copy of the 0.18.0 tree it completed with exit 0 in 0.9 s.
+This runs `tsc --noEmit` with the strict settings in `tsconfig.json` (`strict`, `noUncheckedIndexedAccess`, `noImplicitOverride`, `verbatimModuleSyntax`, `.ts` import extensions). It covers `src/` only; tests are type-checked by Bun when they run.
 
 ## Tests
 
@@ -55,9 +55,9 @@ This runs `tsc --noEmit` with the strict settings in `tsconfig.json` (`strict`, 
 bun test --timeout 180000
 ```
 
-Pass the timeout on the command line. `bunfig.toml` sets `[test] timeout = 180000` for the integration suites, but Bun 1.3.14 does not apply that key: a minimal test with `timeout = 100` in `bunfig.toml` still timed out at Bun's 5-second default. Without the flag, a slow first run can fail with "this test timed out after 5000ms"; on the 0.18.0 tree, `D-05 secrets never enter persistent analysis state` failed this way in a plain `bun test` run and passed with the flag.
+Pass the timeout on the command line. `bunfig.toml` sets `[test] timeout = 180000` for the integration suites, but Bun 1.3.14 does not apply that key: a minimal test with `timeout = 100` in `bunfig.toml` still timed out at Bun's 5-second default. Without the flag, a slow first run can fail with "this test timed out after 5000ms".
 
-Results on a scratch copy of the 0.18.0 tree (Ubuntu 24.04, Bun 1.3.14, .NET SDK 9.0.318 and 10.0.401):
+Example results from a validated source snapshot (Ubuntu 24.04, Bun 1.3.14, .NET SDK 9.0.318 and 10.0.401):
 
 ```text
  285 pass
@@ -215,6 +215,14 @@ Rules the existing plugins follow:
 - Secrets: strings from repositories pass through the redaction filter before persistence; platform secrets are references (`env:`/`file:`) only.
 - Exit codes and error shapes follow the CLI conventions listed in [Troubleshooting](troubleshooting.md).
 - Comments are short doc comments on exported functions and on non-obvious invariants.
+
+## Release checklist (npm)
+
+Before publishing a package:
+
+- Confirm the intended version/tag: `npm view vogoban dist-tags` (or the registry you publish to).
+- The package is currently beta-only. Publish beta builds with an explicit beta tag (for example `npm publish --tag beta`); do **not** move `latest` to a beta build.
+- Move `latest` only to a non-beta release, and verify `npm dist-tag ls vogoban` after publish.
 
 ## Related
 

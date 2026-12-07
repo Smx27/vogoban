@@ -83,4 +83,3 @@ It is static analysis: nothing in your repository is executed, nothing is deploy
 
 ## Reference material
 
-- [Documentation coverage audit](../docs/coverage.md) and release reports are kept in the repository for maintainers; the published docs site focuses on user-facing guides and reference.

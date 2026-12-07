@@ -212,7 +212,7 @@ Structured JSON logs on stderr, one line per event and request:
 The health request returns:
 
 ```json
-{"status":"ok","version":"0.18.0"}
+{"status":"ok","version":"0.1.0-beta.0"}
 ```
 
 In local mode there is no identity provider; sign in to the API with service tokens from `platform token create`.
@@ -242,7 +242,7 @@ vogoban platform worker --once
 Structured JSON logs on stderr:
 
 ```text
-{"ts":"2026-10-11T17:09:55.908Z","level":"info","event":"worker.started","component":"worker","worker":"wrk_cox.local_152214_8bf391fb","concurrency":2,"version":"0.18.0"}
+{"ts":"2026-10-11T17:09:55.908Z","level":"info","event":"worker.started","component":"worker","worker":"wrk_cox.local_152214_8bf391fb","concurrency":2,"version":"0.1.0-beta.0"}
 {"ts":"2026-10-11T17:09:55.911Z","level":"info","event":"worker.stopped","component":"worker","worker":"wrk_cox.local_152214_8bf391fb"}
 ```
 

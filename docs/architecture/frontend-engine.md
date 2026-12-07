@@ -202,7 +202,7 @@ tools.
 
 ## Verification
 
-Everything below was measured with 0.16.0 (re-run unchanged on the 0.18.0 tree for the lazy-route and equivalence suites, see the Phase 18 release-gate report under `docs/release/`) on Linux x86_64 (Ubuntu 24.04, Bun 1.3.14, .NET SDK 10.0.401), against
+Everything below was measured on Linux x86_64 (Ubuntu 24.04, Bun 1.3.14, .NET SDK 10.0.401) against
 real public repositories at pinned commits. Nothing in the repositories was installed, built or executed.
 
 | Repository | Stack | TS/JS files | Frontend symbols | Routes | HTTP calls → API operations / external / unresolved | Cold analyze | Warm analyze |

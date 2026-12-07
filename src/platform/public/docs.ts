@@ -32,6 +32,8 @@ export interface RenderDocsOptions {
   basePath?: string;
 }
 
+import { isExcludedDocPath } from "../../docs/policy.ts";
+
 const GROUPS: ReadonlyArray<{ title: string; paths: readonly string[] }> = [
   { title: "Getting Started", paths: ["README.md", "getting-started.md", "installation.md", "quickstart.md", "concepts.md"] },
   { title: "CLI", paths: ["cli/overview.md", "cli/analyze.md", "cli/graph.md", "cli/search.md", "cli/impact.md", "cli/diff.md", "cli/governance.md", "cli/security.md", "cli/metagraph.md", "cli/azure.md", "cli/frontend.md", "cli/sync.md", "cli/hooks.md", "cli/backup-restore.md", "cli/application.md", "cli/contracts.md", "cli/diagnostics.md", "cli/infrastructure.md", "cli/platform.md", "cli/ai.md"] },
@@ -39,7 +41,6 @@ const GROUPS: ReadonlyArray<{ title: string; paths: readonly string[] }> = [
   { title: "Advanced", paths: ["advanced/ci.md", "advanced/enterprise.md", "advanced/trust-modes.md", "advanced/backup-restore.md", "advanced/troubleshooting.md", "advanced/repository-analysis.md", "advanced/privacy.md", "advanced/runbook.md"] },
   { title: "Architecture", paths: ["architecture/overview.md", "architecture/repository-graph.md", "architecture/metagraph.md", "architecture/analysis-pipeline.md", "architecture/identity.md", "architecture/evidence-provenance.md", "architecture/incremental-engine.md", "architecture/analyzers.md", "architecture/azure-engine.md", "architecture/frontend-engine.md", "architecture/security-model.md", "architecture/platform.md", "architecture/ai-mcp.md", "architecture/repository-structure.md"] },
   { title: "Development", paths: ["advanced/development.md", "advanced/contributing.md"] },
-  { title: "Reference", paths: ["coverage.md", "release/README.md", "release/release-gate-phase18.md"] },
 ];
 
 const titleOf = (content: string, fallback: string) => content.match(/^#\s+(.+)$/m)?.[1]?.trim() ?? fallback;
@@ -47,11 +48,13 @@ const titleFromPath = (path: string) => path.replace(/\.md$/, "").split("/").at(
 
 const assigned = new Set(GROUPS.flatMap((group) => group.paths));
 const pages: DocPage[] = GROUPS.flatMap((group) => group.paths.flatMap((id) => {
+  if (isExcludedDocPath(id)) return [];
   const content = DOC_CONTENT[id];
   return content === undefined ? [] : [{ id, title: titleOf(content, titleFromPath(id)), group: group.title, content }];
 }));
 for (const id of Object.keys(DOC_CONTENT).sort()) {
-  if (!assigned.has(id)) pages.push({ id, title: titleOf(DOC_CONTENT[id]!, titleFromPath(id)), group: "Reference", content: DOC_CONTENT[id]! });
+  if (assigned.has(id) || isExcludedDocPath(id)) continue;
+  pages.push({ id, title: titleOf(DOC_CONTENT[id]!, titleFromPath(id)), group: "Reference", content: DOC_CONTENT[id]! });
 }
 
 /** All Phase 19 Markdown pages, ordered for sidebar and previous/next navigation. */
@@ -67,6 +70,8 @@ export function docHref(id: string, basePath = "/docs"): string {
 
 export function getDoc(id: string): DocPage | undefined {
   const normalized = id.replace(/^\/docs\/?/, "").replace(/^\//, "").replace(/\/$/, "") || "README";
+  const candidates = [id, normalized, `${normalized}.md`, normalized.replace(/\.md$/, "")];
+  if (candidates.some((candidate) => isExcludedDocPath(candidate))) return undefined;
   return docs.find((page) => page.id === id || page.id.replace(/\.md$/, "") === normalized || docHref(page.id) === id);
 }
 

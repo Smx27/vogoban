@@ -238,7 +238,7 @@ an analyzer changes its version (and forces a full rebuild in `graph sync`); and
 (for example after a redaction rule change) the whole cache is purged on first open; a read-only store that cannot be
 purged never serves cached facts.
 
-Known limitation (0.18.0): the `azure.infrastructure` scope is per file *extension*, not per file, so a repository with
+Known limitation: the `azure.infrastructure` scope is per file *extension*, not per file, so a repository with
 several `.bicep` files keeps only the last parsed `.bicep` file in the cache (the demo store has a single
 `azure-iac|bicep` row for five Bicep files). Results stay correct because the key includes the file hash; only the
 reuse is lost, and IaC files are re-parsed on each run.

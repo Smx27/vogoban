@@ -26,7 +26,7 @@ vogoban export --format jsonl --out graph.jsonl
 grep '"record":"diagnostic"' graph.jsonl
 ```
 
-`vogoban diagnostics` does **not** list them: in 0.18.0 it is an alias of `vogoban privacy`. See [Troubleshooting](troubleshooting.md#diagnostics-prints-the-privacy-report).
+`vogoban diagnostics` is an alias of `vogoban privacy` (privacy/data-boundary report), not per-diagnostic analysis records. See [Troubleshooting](troubleshooting.md#diagnostics-prints-the-privacy-report).
 
 ### Keep the store out of the change set
 
@@ -80,7 +80,7 @@ A published object whose static type is not a concrete contract (for example `ob
 
 ### Validated example
 
-This example was analyzed with Vogoban 0.18.0 on a copy of the demo repository `contoso-orders`, with a small custom bus added:
+This example was analyzed on a copy of the demo repository `contoso-orders`, with a small custom bus added:
 
 ```csharp
 namespace Contoso.Orders.Api.Messaging;

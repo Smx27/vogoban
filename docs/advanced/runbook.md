@@ -2,7 +2,7 @@
 
 Procedures for running the Vogoban platform in production: deploy, migrate, monitor, recover failed jobs, restart workers, recover the database, rotate credentials, investigate analysis failures, and disable AI or integrations safely. Configuration and concepts are in the [Enterprise platform guide](enterprise.md).
 
-Commands assume the container image `vogoban:0.18.0` (whose entrypoint is the CLI, for example `docker run vogoban:0.18.0 platform migrate status`) or an installed `vogoban`, with platform configuration supplied through environment variables.
+Commands assume a `vogoban` CLI on `PATH` (or a container image you built from the matching source, for example `docker run --rm vogoban:local platform migrate status`; the image entrypoint is the CLI), with platform configuration supplied through environment variables.
 
 ## Supported platforms
 
@@ -19,16 +19,16 @@ Production target: Linux x86_64 (validated on Ubuntu 24.04, kernel 6.x) with Bun
 
 **The Roslyn analyzer must be prebuilt.** Inside the jail there is no network and the application directory is read-only, so a first-use build fails and analysis falls back to syntax-only C# with a `semantic-unavailable` diagnostic. The image prebuilds the analyzer and records its source stamp. Outside the image, run one `vogoban analyze` with network access on the worker host before starting jailed workers.
 
-**Run workers from the image.** A worker installed with `bun install -g` cannot load its dependencies inside the jail in 0.18.0 (`Cannot find package 'yaml'`); see [Troubleshooting](troubleshooting.md#jailed-analysis-fails-with-cannot-find-package).
+**Run workers from a full source/runtime image.** A jailed worker needs its runtime dependencies available inside the analysis jail. Prefer the container image built from the matching source over an ad-hoc global install; see [Troubleshooting](troubleshooting.md#jailed-analysis-fails-with-cannot-find-package).
 
-**Confirm analysis confinement.** The `sandbox.plan` log line names the mode: `namespace-jail` (confined, full fidelity), `static-only` (no repository build logic executed, reduced fidelity) or `trusted-unconfined` (only acceptable if all repositories are trusted). The jail needs unprivileged user, mount and PID namespaces and a private `/proc`. Under default Docker none of that is allowed and the worker uses `static-only`. With Docker, the worker runs jailed only with `--security-opt seccomp=unconfined --security-opt apparmor=unconfined --security-opt systempaths=unconfined` (verified with the 0.18.0 image); relaxing seccomp and AppArmor alone is not enough, because Docker's masked `/proc` paths forbid mounting a new procfs. When any part is missing, the probe picks `static-only`. On Kubernetes, use an equivalent pod security setting (`procMount: Unmasked` plus unconfined seccomp/AppArmor profiles) or accept `static-only`; Kubernetes was not validated. See [Trust modes](trust-modes.md).
+**Confirm analysis confinement.** The `sandbox.plan` log line names the mode: `namespace-jail` (confined, full fidelity), `static-only` (no repository build logic executed, reduced fidelity) or `trusted-unconfined` (only acceptable if all repositories are trusted). The jail needs unprivileged user, mount and PID namespaces and a private `/proc`. Under default Docker none of that is allowed and the worker uses `static-only`. With Docker, the worker can run jailed only when the container is allowed to mount a fresh procfs (for example `--security-opt seccomp=unconfined --security-opt apparmor=unconfined --security-opt systempaths=unconfined`); relaxing seccomp and AppArmor alone is not enough, because Docker's masked `/proc` paths forbid mounting a new procfs. When any part is missing, the probe picks `static-only`. On Kubernetes, use an equivalent pod security setting (`procMount: Unmasked` plus unconfined seccomp/AppArmor profiles) or accept `static-only`. See [Trust modes](trust-modes.md).
 
 ## CLI in containers and CI
 
 - Run the container as the owner of the mounted repository (`docker run --user "$(id -u):$(id -g)"`); Git refuses repositories owned by another user, and Vogoban reports that instead of overriding it. With `--user`, set `VOGOBAN_DB` to a writable path in a mount, because `/data` belongs to uid 10001:
 
   ```bash
-  docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/repo" -e VOGOBAN_DB=/repo/.vogoban/graph.db vogoban:0.18.0 analyze /repo
+  docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/repo" -e VOGOBAN_DB=/repo/.vogoban/graph.db vogoban:local analyze /repo
   ```
 
 - CI synchronization (`graph sync --base/--head`) does not evaluate repository build files unless `--trust-repository` is passed. Use the platform worker (namespace jail) for full-fidelity analysis of untrusted code. See [CI workflows](ci.md).
@@ -97,7 +97,7 @@ vogoban export --format jsonl --out graph.jsonl
 grep '"record":"diagnostic"' graph.jsonl
 ```
 
-Use `--untrusted` when the worker ran `static-only`, so that the local run matches. Analysis diagnostics (parser, semantic, project and resolver issues) are counted in `vogoban stats` and listed one by one in the export. `vogoban unresolved` and `vogoban conflicts` list unresolved references and conflicts. `vogoban diagnostics` is **not** the place to look: in 0.18.0 it is an alias of `vogoban privacy`. A `static` project evaluation in `static-only` mode is expected, not a failure. See [Troubleshooting](troubleshooting.md).
+Use `--untrusted` when the worker ran `static-only`, so that the local run matches. Analysis diagnostics (parser, semantic, project and resolver issues) are counted in `vogoban stats` and listed one by one in the export. `vogoban unresolved` and `vogoban conflicts` list unresolved references and conflicts. `vogoban diagnostics` is an alias of `vogoban privacy` (it prints the privacy/data-boundary report), not per-diagnostic analysis records. A `static` project evaluation in `static-only` mode is expected, not a failure. See [Troubleshooting](troubleshooting.md).
 
 ## Disable AI safely
 

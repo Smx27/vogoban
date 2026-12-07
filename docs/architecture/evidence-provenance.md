@@ -36,15 +36,15 @@ a weaker relationship.
 
 ## Evidence levels and when each is assigned
 
-| Level | Assigned when | Examples in 0.18.0 |
+| Level | Assigned when | Examples |
 |---|---|---|
 | `EXACT` | The relationship is the repository structure itself | Repository `CONTAINS` file (`vogoban.core`), `PROJECT_CONTAINS`, project-file `DECLARES` project, `PACKAGE_DEPENDS_ON` from a project file (`dotnet.msbuild`), MetaGraph `PROVIDES_API` for an implemented API |
 | `COMPILER_RESOLVED` | Roslyn or the TypeScript compiler bound both ends | `CALLS`, `USES_TYPE`, `IMPLEMENTS`, `INHERITS` from `dotnet.roslyn` and `typescript.semantic`; Angular `INJECTS`; Function trigger and binding edges whose attribute arguments are compile-time constants; Azure SDK `PUBLISHES_TO` from a bound `SendMessageAsync` call |
 | `DECLARED` | An explicit declaration states it | IaC `CREATES` and `CONTAINS_RESOURCE` (`azure.infrastructure`), Angular lifecycle `CALLS`, Next.js file-system routes, configuration references, MetaGraph `USES_EXTERNAL_SYSTEM` from a configured URL |
 | `STRUCTURALLY_RESOLVED` | A resolver matched two independently extracted facts on structure | `DECLARED_BY` code-side resource → IaC resource when namespace and leaf name match (`azure.resolver`); MetaGraph `CALLS_ENDPOINT` on host + method + route; MetaGraph message groups on namespace + name + version |
 | `INFERRED` | Exactly one candidate exists, but nothing binds it | Frontend or `HttpClient` `CALLS_ENDPOINT` to the single `ApiOperation` matching method and normalized route (`contracts.api-resolver`); a DI-injected Azure client resolved through its single construction site |
-| `HEURISTIC` | Pattern-based | Defined in the model; no 0.18.0 analyzer emits it |
-| `UNKNOWN` | Not classifiable | Defined in the model; no 0.18.0 analyzer emits it |
+| `HEURISTIC` | Pattern-based | Defined in the model; not currently emitted by analyzers |
+| `UNKNOWN` | Not classifiable | Defined in the model; not currently emitted by analyzers |
 
 Confidence is a separate number (0..1, default 1). The read side treats `EXACT`, `COMPILER_RESOLVED`, `DECLARED` and
 `STRUCTURALLY_RESOLVED` with confidence ≥ 0.7 as confirmed (`isConfirmed` in `src/analysis/graph.ts`); `impact`
