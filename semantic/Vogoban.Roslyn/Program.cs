@@ -57,7 +57,7 @@ foreach (var project in order)
     try
     {
         var frameworks = project.Frameworks.Count > 0 ? project.Frameworks : new List<FrameworkRequest> { new("net8.0", new()) };
-        var evaluationUnavailable = Environment.GetEnvironmentVariable("VOGOBAN_MSBUILD_EVALUATION") == "0" ? "disabled" : MsBuildEvaluation.Initialize();
+        var evaluationUnavailable = Environment.GetEnvironmentVariable("VOGOBAN_MSBUILD_EVALUATION") == "0" ? "disabled" : MsBuildEvaluation.Initialize(root);
         var texts = new Dictionary<string, string>(StringComparer.Ordinal);
         var admitted = new Dictionary<string, bool>(StringComparer.Ordinal);
         string Rel(string full) => full.StartsWith(root) ? Path.GetRelativePath(root, full).Replace('\\', '/') : full;

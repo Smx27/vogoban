@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using System.Text.Json;
 using Microsoft.Build.Locator;
 
 namespace Vogoban.Roslyn;
@@ -33,17 +34,24 @@ public static class MsBuildEvaluation
     private static string? _unavailable;
     private static bool _registered;
 
-    public static string? Initialize()
+    public static string? Initialize(string repositoryRoot)
     {
         if (_registered || _unavailable != null) return _unavailable;
         try
         {
-            var runtimeMajor = Environment.Version.Major;
-            var instance = MSBuildLocator.QueryVisualStudioInstances()
-                .Where(i => i.Version.Major <= runtimeMajor)
-                .OrderByDescending(i => i.Version)
-                .FirstOrDefault();
-            if (instance == null) return _unavailable = $"no .NET SDK compatible with runtime {runtimeMajor} found for MSBuild evaluation";
+            var instances = MSBuildLocator.QueryVisualStudioInstances().OrderByDescending(i => i.Version).ToList();
+            var globalJsonPath = Path.Combine(repositoryRoot, "global.json");
+            var globalJson = File.Exists(globalJsonPath) ? File.ReadAllText(globalJsonPath) : null;
+            JsonElement? sdk = globalJson == null ? null : JsonDocument.Parse(globalJson).RootElement.GetProperty("sdk");
+            var requested = sdk?.GetProperty("version").GetString();
+            var rollForward = sdk?.TryGetProperty("rollForward", out var roll) == true ? roll.GetString() : "patch";
+            var instance = instances.Where(i => SdkMatches(i.Version, requested, rollForward)).FirstOrDefault();
+            if (instance == null)
+            {
+                var installed = string.Join(", ", instances.Select(i => $"{i.Version} ({i.MSBuildPath})"));
+                var dotnetRoot = Environment.GetEnvironmentVariable("VOGOBAN_DOTNET_ROOT") ?? Environment.GetEnvironmentVariable("DOTNET_ROOT") ?? "<unset>";
+                return _unavailable = $"no installed .NET SDK matches requested SDK {requested ?? "<latest>"} (rollForward={rollForward}); repository={repositoryRoot}; global.json={globalJsonPath} ({globalJson ?? "not present"}); DOTNET_ROOT={dotnetRoot}; installed SDKs={installed}";
+            }
             Environment.SetEnvironmentVariable("MSBuildSDKsPath", Path.Combine(instance.MSBuildPath, "Sdks"));
             Environment.SetEnvironmentVariable("MSBuildExtensionsPath", instance.MSBuildPath);
             Environment.SetEnvironmentVariable("MSBUILD_EXE_PATH", Path.Combine(instance.MSBuildPath, "MSBuild.dll"));
@@ -55,6 +63,28 @@ public static class MsBuildEvaluation
         {
             return _unavailable = $"MSBuild evaluation unavailable: {ex.Message}";
         }
+    }
+
+    private static bool SdkMatches(Version candidate, string? requestedText, string? rollForward)
+    {
+        if (requestedText == null) return true;
+        var parts = requestedText.Split('.');
+        if (parts.Length < 2 || !int.TryParse(parts[0], out var major) || !int.TryParse(parts[1], out var minor)) return false;
+        var wildcard = parts.Length < 3 || parts[2].Equals("x", StringComparison.OrdinalIgnoreCase);
+        var patch = !wildcard && int.TryParse(parts[2], out var parsedPatch) ? parsedPatch : 0;
+        var requested = new Version(major, minor, patch);
+        var comparison = candidate.CompareTo(requested);
+        return (rollForward ?? "patch") switch
+        {
+            "disable" => candidate.Major == major && candidate.Minor == minor && (wildcard || candidate.Build == patch),
+            "patch" or "latestPatch" => candidate.Major == major && candidate.Minor == minor
+                && (wildcard || candidate.Build / 100 == patch / 100) && (wildcard || candidate.Build >= patch),
+            "feature" or "latestFeature" => candidate.Major == major && candidate.Minor == minor
+                && (wildcard || candidate.Build / 100 >= patch / 100) && comparison >= 0,
+            "latestMinor" or "minor" => candidate.Major == major && candidate.Minor >= minor,
+            "latestMajor" or "major" => comparison >= 0,
+            _ => candidate.Major == major && candidate.Minor == minor && (wildcard || candidate.Build >= patch),
+        };
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]

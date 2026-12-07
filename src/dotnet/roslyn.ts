@@ -27,6 +27,32 @@ function findDotnet(): string | null {
   return candidates.find((c): c is string => !!c && existsSync(c)) ?? null;
 }
 
+function dotnetEnv() {
+  const env = { ...process.env, DOTNET_CLI_TELEMETRY_OPTOUT: "1", DOTNET_NOLOGO: "1" };
+  if (env.DOTNET_ROOT) env.VOGOBAN_DOTNET_ROOT = env.DOTNET_ROOT;
+  delete env.DOTNET_ROOT;
+  delete env.DOTNET_ROOT_X64;
+  delete env.DOTNET_ROOT_X86;
+  return env;
+}
+
+export function parseRoslynOutput(text: string, warn: (line: string) => void): SemanticProjectFacts[] {
+  const results: SemanticProjectFacts[] = [];
+  for (const line of text.split("\n").filter((x) => x.trim())) {
+    try {
+      const value: unknown = JSON.parse(line);
+      if (!value || typeof value !== "object" || Array.isArray(value)
+        || typeof (value as SemanticProjectFacts).projectId !== "string"
+        || typeof (value as SemanticProjectFacts).success !== "boolean"
+        || !Array.isArray((value as SemanticProjectFacts).frameworks)) throw new Error("unexpected analyzer response shape");
+      results.push(value as SemanticProjectFacts);
+    } catch {
+      warn(line.slice(0, 300));
+    }
+  }
+  return results;
+}
+
 function toolSourceHash(): string {
   const sources = readdirSync(TOOL_DIR).filter((f) => f.endsWith(".cs") || f.endsWith(".csproj")).sort();
   return hashOf(...sources.map((f) => readFileSync(join(TOOL_DIR, f), "utf8"))).slice(0, 16);
@@ -44,7 +70,7 @@ export const roslynBackend: SemanticBackend = {
     const build = Bun.spawnSync([dotnet, "build", TOOL_DIR, "-c", "Release", "--nologo", "-v", "q"], {
       stdout: "pipe",
       stderr: "pipe",
-      env: { ...process.env, DOTNET_CLI_TELEMETRY_OPTOUT: "1", DOTNET_NOLOGO: "1" },
+      env: dotnetEnv(),
     });
     if (build.exitCode !== 0) return `Roslyn analyzer build failed: ${build.stdout.toString().split("\n").filter((l) => l.includes("error")).slice(0, 3).join(" | ")}`;
     await Bun.write(stamp, this.version);
@@ -77,7 +103,7 @@ export const roslynBackend: SemanticBackend = {
       stdin: new Blob([JSON.stringify(request)]),
       stdout: "pipe",
       stderr: "pipe",
-      env: { ...process.env, DOTNET_CLI_TELEMETRY_OPTOUT: "1", DOTNET_NOLOGO: "1", DOTNET_gcServer: "0" },
+      env: { ...dotnetEnv(), DOTNET_ROLL_FORWARD: "LatestMajor", DOTNET_gcServer: "0" },
     });
     const stderr = (async () => {
       const decoder = new TextDecoder();
@@ -101,7 +127,7 @@ export const roslynBackend: SemanticBackend = {
     const text = await new Response(proc.stdout).text();
     await stderr;
     const code = await proc.exited;
-    const results = text.split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l) as SemanticProjectFacts);
+    const results = parseRoslynOutput(text, (line) => ctx.log.warn("semantic.stdout", { line }));
     if (code !== 0 && results.length < projects.length) throw new Error(`Roslyn analyzer exited with code ${code}`);
     return results;
   },
