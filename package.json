@@ -1,6 +1,6 @@
 {
   "name": "vogoban",
-  "version": "0.1.0-beta.0",
+  "version": "0.1.0-beta.1",
   "description": ".NET-first enterprise code and architecture graph engine",
   "type": "module",
   "private": false,
