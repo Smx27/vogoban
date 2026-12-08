@@ -1,6 +1,7 @@
 [test]
-# Integration suites spawn the CLI with the Roslyn analyzer; a per-test budget well above bun's 5 s default keeps them deterministic on slow hosts.
-timeout = 180000
+# Integration suites spawn the CLI with the Roslyn analyzer. This Bun version does not apply the `timeout`
+# key here, so test/setup.ts sets the default timeout via setDefaultTimeout(180_000).
+preload = ["./test/setup.ts"]
 # test/eShop is an external, gitignored Playwright fixture (not part of this repo). Keep its e2e specs out of
 # the default `bun test` discovery; they are run separately with Playwright.
 pathIgnorePatterns = ["test/eShop/**"]

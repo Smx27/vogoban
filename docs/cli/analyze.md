@@ -187,7 +187,18 @@ On an unchanged checkout the logs show the hits and the run is several times fas
 INFO  parser.files repo=contoso-orders plugin=csharp.tree-sitter parsed=0 cached=9
 INFO  parser.files repo=contoso-orders plugin=typescript.tree-sitter parsed=0 cached=6
 INFO  semantic.cache repo=contoso-orders plugin=dotnet.roslyn hits=4 misses=0
-Analyzed contoso-orders @ ccaffed660b7 in 373 ms
+✓ Analysis complete
+
+Repository
+  contoso-orders
+  /path/to/contoso-orders
+
+Graph
+  … entities
+  … relationships
+  … diagnostics
+  … unresolved references
+  … ms
 ```
 
 Switching between trusted and `--untrusted` invalidates the semantic cache for that run.

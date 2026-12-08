@@ -176,7 +176,7 @@ INFO  frontend.http-calls repo=contoso-orders plugin=frontend.http calls=2 resol
 INFO  azure.infrastructure repo=contoso-orders plugin=azure.infrastructure files=5 roots=1 resources=26 settings=14 azdServices=3
 INFO  azure.resolver repo=contoso-orders plugin=azure.resolver hosted=3 functions=7 sdkUsages=6
 …
-Analyzed contoso-orders @ 99d506d574cd in 3328 ms
+✓ Analysis complete
 ```
 
 The `azure.functions` line counts the five .NET Functions; the resolver line counts all seven, including the two Node.js Functions in `notifications/` found by the TypeScript Azure analyzer. `azure.infrastructure` evaluated the five Bicep files from one deployment root (`infra/main.bicep`). Your commit hash, timings and the entity ids below will differ from this page: ids are derived from the repository identity, which for a repository without a Git remote is its local path.
